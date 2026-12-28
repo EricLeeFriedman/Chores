@@ -128,3 +128,12 @@ test("proof photos are private and cannot be replaced", async () => {
   await assertFails(getBytes(ref(as(SIBLING).storage(), path)));
   await assertFails(getBytes(ref(as(STRANGER).storage(), path)));
 });
+
+test("only parents add example photos, and the family sees them", async () => {
+  const jpeg = [new Uint8Array([1, 2, 3]), { contentType: "image/jpeg" }];
+  const path = "examples/photo";
+  await assertFails(uploadBytes(ref(as(KID).storage(), path), ...jpeg));
+  await assertSucceeds(uploadBytes(ref(as(PARENT).storage(), path), ...jpeg));
+  await assertSucceeds(getBytes(ref(as(KID).storage(), path)));
+  await assertFails(getBytes(ref(as(STRANGER).storage(), path)));
+});

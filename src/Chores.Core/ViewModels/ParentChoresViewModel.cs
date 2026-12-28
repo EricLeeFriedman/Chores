@@ -9,7 +9,7 @@ namespace Chores.Core.ViewModels;
 public sealed record SetUpRow(Chore Chore, string Name, string Detail);
 
 /// <summary>What each kid has to do, for a parent to change.</summary>
-public sealed partial class ParentChoresViewModel(IFamilyStore store, IUiThread ui, TimeProvider clock) : ObservableObject
+public sealed partial class ParentChoresViewModel(IFamilyStore store, IPhotoStore photos, IUiThread ui, TimeProvider clock) : ObservableObject
 {
     private IReadOnlyList<Person> _kids = [];
     private IReadOnlyList<Chore> _chores = [];
@@ -68,7 +68,7 @@ public sealed partial class ParentChoresViewModel(IFamilyStore store, IUiThread 
     public void Pick(Choice kid) => Select(_kids[KidChoices.ToList().IndexOf(kid)]);
 
     /// <summary>For adding a chore, or changing one.</summary>
-    public EditChoreViewModel Edit(Chore? chore = null) => new(store, Kid!, chore, Today);
+    public EditChoreViewModel Edit(Chore? chore = null) => new(store, photos, Kid!, chore, Today);
 
     public Task SetPausedAsync(Chore chore, bool paused) => store.SaveAsync(chore with { Paused = paused });
 

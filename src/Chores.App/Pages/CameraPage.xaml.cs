@@ -1,26 +1,39 @@
-using Chores.Core.ViewModels;
 using CommunityToolkit.Maui.Core;
 
 namespace Chores.App.Pages;
 
 /// <summary>
-/// Takes the photo that proves a chore is done. It only uses the live camera: there is
-/// deliberately no way to pick an existing picture, and the photo is never saved to the gallery.
+/// Takes a photo and hands it over. Kids prove a chore is done with it, so there is deliberately
+/// no way to pick an existing picture here, and the photo is never saved to the gallery.
 /// </summary>
-public partial class KidCameraPage : ContentPage
+public partial class CameraPage : ContentPage
 {
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan SnapTimeout = TimeSpan.FromSeconds(10);
 
-    private readonly ChoreRow _chore;
-    private readonly KidTodayViewModel _today;
+    private readonly string _title;
+    private readonly Func<byte[], Task> _use;
     private byte[]? _jpeg;
 
-    public KidCameraPage(ChoreRow chore, KidTodayViewModel today)
+    private CameraPage(string title, string useText, Func<byte[], Task> use)
     {
         InitializeComponent();
-        BindingContext = _chore = chore;
-        _today = today;
+        Heading.Text = _title = title;
+        Use.Text = useText;
+        _use = use;
+    }
+
+    /// <summary>Opens the camera over a page, once it is allowed. If using the photo fails, it can be tried again.</summary>
+    public static async Task OpenAsync(Page from, string title, string useText, Func<byte[], Task> use)
+    {
+        if (await Permissions.RequestAsync<Permissions.Camera>() == PermissionStatus.Granted)
+        {
+            await from.Navigation.PushAsync(new CameraPage(title, useText, use));
+        }
+        else if (await from.DisplayAlertAsync("The camera is off", "Allow the camera for this app in your phone's settings.", "Open settings", "Not now"))
+        {
+            AppInfo.ShowSettingsUI();
+        }
     }
 
     protected override async void OnAppearing()
@@ -72,31 +85,29 @@ public partial class KidCameraPage : ContentPage
     private void OnRetake(object? sender, EventArgs e)
     {
         _jpeg = null;
-        Heading.Text = _chore.Name;
+        Heading.Text = _title;
         Photo.IsVisible = Check.IsVisible = false;
         Photo.Source = null;
         Snap.IsVisible = true;
     }
 
-    private async void OnSend(object? sender, EventArgs e)
+    private async void OnUse(object? sender, EventArgs e)
     {
-        Send.IsEnabled = false;
+        Use.IsEnabled = false;
         Retake.IsEnabled = false;
         Heading.Text = "Sending…";
         try
         {
-            await _today.SendAsync(_chore.ChoreId, _jpeg);
+            await _use(_jpeg!);
         }
         catch (Exception)
         {
             await DisplayAlertAsync("It didn't send", "Check your connection and try again.", "OK");
             Heading.Text = "Does it look right?";
-            Send.IsEnabled = Retake.IsEnabled = true;
+            Use.IsEnabled = Retake.IsEnabled = true;
             return;
         }
 
-        // Skip the chore's own page on the way back to today's list.
-        Navigation.RemovePage(Navigation.NavigationStack[^2]);
         await Navigation.PopAsync();
     }
 

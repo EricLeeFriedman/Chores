@@ -12,34 +12,11 @@ public partial class ParentReviewPage : ContentPage
         InitializeComponent();
         BindingContext = _row = row;
         _home = home;
-    }
-
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        if (_row.PhotoId is null || Photo.Source is not null)
+        Examples.Show("Your example", row.Examples, home.FindExampleAsync);
+        Photo.IsVisible = row.PhotoId is not null;
+        if (Photo.IsVisible)
         {
-            return;
-        }
-
-        PhotoStatus.IsVisible = true;
-        PhotoStatus.Text = "Loading the photo…";
-        try
-        {
-            if (await _home.FindPhotoAsync(_row) is { } jpeg)
-            {
-                Photo.Source = ImageSource.FromStream(() => new MemoryStream(jpeg));
-                Photo.IsVisible = true;
-                PhotoStatus.IsVisible = false;
-            }
-            else
-            {
-                PhotoStatus.Text = "The photo has been deleted.";
-            }
-        }
-        catch (Exception)
-        {
-            PhotoStatus.Text = "The photo didn't load. Check your connection, then go back and open this again.";
+            Photo.Load(() => home.FindPhotoAsync(row));
         }
     }
 

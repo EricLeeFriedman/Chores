@@ -62,6 +62,8 @@ public sealed partial class KidTodayViewModel(IFamilyStore store, IPhotoStore ph
         }
     }
 
+    public Task<byte[]?> FindExampleAsync(string photoId) => photos.FindExampleAsync(photoId);
+
     private void Show(KidDay day)
     {
         if (_kid is null)

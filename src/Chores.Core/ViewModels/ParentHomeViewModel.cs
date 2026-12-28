@@ -7,7 +7,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Chores.Core.ViewModels;
 
 /// <summary>A chore waiting for a parent to decide.</summary>
-public sealed record WaitingRow(string KidId, DateOnly Date, string ChoreId, string ChoreName, string Detail, string? PhotoId);
+public sealed record WaitingRow(
+    string KidId, DateOnly Date, string ChoreId, string ChoreName, string Detail, string? PhotoId, IReadOnlyList<string> Examples);
 
 /// <summary>One kid's day at a glance.</summary>
 public sealed record KidCard(string KidId, string Name, string Status, string Detail, bool IsCleared);
@@ -78,6 +79,8 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
     public Task<byte[]?> FindPhotoAsync(WaitingRow row) =>
         row.PhotoId is { } id ? photos.FindAsync(row.KidId, id) : Task.FromResult<byte[]?>(null);
 
+    public Task<byte[]?> FindExampleAsync(string photoId) => photos.FindExampleAsync(photoId);
+
     private async Task DecideAsync(WaitingRow row, Func<KidDay, string, DateTimeOffset, KidDay> decide)
     {
         if (_parent is { } parent && Find(row.KidId, row.Date) is { } day)
@@ -108,7 +111,7 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
                from item in day.Items
                where item.Status == ItemStatus.Waiting
                orderby item.SentAt
-               select new WaitingRow(day.KidId, day.Date, item.ChoreId, item.Name, Describe(names[day.KidId], day, item, today), item.PhotoId),
+               select new WaitingRow(day.KidId, day.Date, item.ChoreId, item.Name, Describe(names[day.KidId], day, item, today), item.PhotoId, item.Examples),
         ];
         Kids =
         [

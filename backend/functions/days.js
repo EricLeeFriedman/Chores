@@ -49,6 +49,7 @@ export function newItem(chore, choreId, date) {
     name: chore.name,
     needsPhoto: chore.needsPhoto,
     deadline: chore.deadline ?? null,
+    examples: chore.examples ?? [],
     excused: false,
     status: "toDo",
     sentAt: null,
