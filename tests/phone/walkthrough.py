@@ -56,7 +56,7 @@ def wait_for(text: str, enabled: bool = False):
     print(adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity|topResumed'; true").decode())
     print(adb("logcat", "-d", "-b", "crash").decode(errors="replace"))
     log = adb("logcat", "-d").decode(errors="replace").splitlines()
-    print("\n".join(line for line in log if re.search(r"chores|DOTNET|AndroidRuntime: [^>]*(Exception|Error)", line, re.I)))
+    print("\n".join(line for line in log if re.search(r"chores|DOTNET|Camera|AndroidRuntime: [^>]*(Exception|Error)", line, re.I)))
     sys.exit(f"Never saw: {text}")
 
 

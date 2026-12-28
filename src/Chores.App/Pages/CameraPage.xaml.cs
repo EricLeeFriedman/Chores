@@ -17,12 +17,14 @@ public partial class CameraPage : ContentPage
     private readonly string _title;
     private readonly Func<byte[], Task> _use;
     private byte[]? _jpeg;
+    private Exception? _problem;
 
     private CameraPage(string title, string useText, Func<byte[], Task> use, Func<Task<byte[]?>>? findExample)
     {
         InitializeComponent();
         Heading.Text = _title = title;
         Use.Text = useText;
+        Camera.ErrorOccurred += OnCameraProblem;
         _use = use;
         if (findExample is not null)
         {
@@ -51,6 +53,7 @@ public partial class CameraPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _problem = null;
         try
         {
             // The photo is of a chore, so always start with the camera on the back of the phone.
@@ -58,10 +61,17 @@ public partial class CameraPage : ContentPage
             var cameras = await Camera.GetAvailableCameras(timeout.Token);
             Camera.SelectedCamera = cameras.FirstOrDefault(c => c.Position == CameraPosition.Rear) ?? cameras[0];
             await Camera.StartCameraPreview(timeout.Token);
+            if (_problem is not null)
+            {
+                throw _problem;
+            }
+
             Snap.IsEnabled = true;
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            Android.Util.Log.Warn("Chores", $"The camera didn't start: {e}");
+
             // Another app may be using the camera, or the phone may not have one that works.
             await DisplayAlertAsync("The camera didn't start", "Go back and try again.", "OK");
         }
@@ -73,6 +83,9 @@ public partial class CameraPage : ContentPage
         Camera.StopCameraPreview();
     }
 
+    // The camera view mostly reports a failed start here, and doesn't throw it.
+    private void OnCameraProblem(object? sender, ErrorOccurredEventArgs e) => _problem ??= e.Exception;
+
     private async void OnSnap(object? sender, EventArgs e)
     {
         Snap.IsEnabled = false;
@@ -83,8 +96,10 @@ public partial class CameraPage : ContentPage
             _jpeg = await Task.Run(() => Jpeg.Shrink(picture));
             ShowPhoto(_jpeg);
         }
-        catch (Exception)
+        catch (Exception problem)
         {
+            Android.Util.Log.Warn("Chores", $"The photo wasn't taken: {problem}");
+
             // Phones fail to take a picture for many reasons. The kid can only try again.
             await DisplayAlertAsync("That didn't work", "The photo wasn't taken. Try again.", "OK");
         }
