@@ -8,15 +8,6 @@ public sealed record ChoreRow(string ChoreId, string Name, string Detail, ItemSt
 {
     public static ChoreRow From(DayItem item) => new(item.ChoreId, item.Name, Describe(item), item.Status, item.NeedsPhoto, item.Examples);
 
-    /// <summary>Shown in the circle, so the status never depends on color alone.</summary>
-    public string Symbol => Status switch
-    {
-        ItemStatus.Waiting => "…",
-        ItemStatus.SentBack => "!",
-        ItemStatus.Approved => "✓",
-        _ => "",
-    };
-
     private static string Describe(DayItem item) => item.Status switch
     {
         ItemStatus.Waiting => $"Waiting for approval, sent {Clock(item.SentAt)}",

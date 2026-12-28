@@ -40,7 +40,9 @@ export const syncChore = onDocumentWritten("chores/{choreId}", async (event) => 
       return;
     }
     if (chore.exists && isDueOn(chore.data(), today)) {
-      const excused = item.exists && item.data().excused;
+      // A chore added to a day off is part of the day off.
+      const day = await tx.get(db.collection("items").where("kidId", "==", chore.data().kidId).where("date", "==", today));
+      const excused = day.docs.some((d) => d.data().excused);
       tx.set(ref, { ...newItem(chore.data(), choreId, today), excused });
     } else if (item.exists) {
       tx.delete(ref);

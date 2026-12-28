@@ -33,6 +33,9 @@
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:KidCard">
                         <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnKidTapped" />
+                            </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
                                 <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
                                 <Label Grid.Column="1" Text="{Binding Status}" FontFamily="BodySemiBold" TextColor="{StaticResource Muted}">

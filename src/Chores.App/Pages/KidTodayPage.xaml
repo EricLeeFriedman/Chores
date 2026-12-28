@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <pages:LivePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Chores.App.Controls"
              xmlns:model="clr-namespace:Chores.Core.Model;assembly=Chores.Core"
              xmlns:pages="clr-namespace:Chores.App.Pages"
              xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
@@ -31,29 +32,7 @@
                                     <TapGestureRecognizer Tapped="OnChoreTapped" />
                                 </Border.GestureRecognizers>
                                 <Grid ColumnDefinitions="28,*" ColumnSpacing="14">
-                                    <Border WidthRequest="28" HeightRequest="28" VerticalOptions="Center" StrokeShape="Ellipse" Stroke="#8792AA" StrokeThickness="2" BackgroundColor="White">
-                                        <Border.Triggers>
-                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.Approved}">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Green}" />
-                                                <Setter Property="Stroke" Value="{StaticResource Green}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.Waiting}">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Yellow}" />
-                                                <Setter Property="Stroke" Value="{StaticResource Yellow}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.SentBack}">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Red}" />
-                                                <Setter Property="Stroke" Value="{StaticResource Red}" />
-                                            </DataTrigger>
-                                        </Border.Triggers>
-                                        <Label Text="{Binding Symbol}" FontFamily="BodyBold" FontSize="15" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.Waiting}">
-                                                    <Setter Property="TextColor" Value="{StaticResource Ink}" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-                                    </Border>
+                                    <controls:StatusMark Status="{Binding Status}" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                         <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
                                         <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" />

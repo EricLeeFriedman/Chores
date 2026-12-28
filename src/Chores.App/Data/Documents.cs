@@ -78,7 +78,7 @@ internal static class Documents
         }
         else
         {
-            fields["decidedAt"] = FieldValue.ServerTimestamp();
+            fields["decidedAt"] = item.Status == ItemStatus.ToDo ? null! : FieldValue.ServerTimestamp();
         }
 
         return fields;

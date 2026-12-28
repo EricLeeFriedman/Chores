@@ -34,7 +34,15 @@ public partial class ParentHomePage : LivePage
     {
         if (sender is Button { BindingContext: WaitingRow row })
         {
-            await Navigation.PushAsync(new ParentReviewPage(row, _home));
+            await Navigation.PushAsync(new ParentReviewPage(_home.Review(row)));
+        }
+    }
+
+    private async void OnKidTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Border { BindingContext: KidCard card })
+        {
+            await Navigation.PushAsync(new ParentDayPage(_home.Open(card)));
         }
     }
 }

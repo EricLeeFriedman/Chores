@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<pages:LivePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Chores.App.Controls"
+             xmlns:pages="clr-namespace:Chores.App.Pages"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.ParentDayPage"
+             x:DataType="vm:ParentDayViewModel">
+    <ScrollView>
+        <VerticalStackLayout Padding="18,40,18,24" Spacing="12">
+            <Label Text="{Binding Title, Mode=OneTime}" Style="{StaticResource PageTitle}" />
+            <Label Text="{Binding Status}" />
+
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Chores}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DayRow">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChoreTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="12">
+                                <controls:StatusMark Status="{Binding Status}" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="2" Text="{Binding Action}" IsVisible="{Binding HasAction}" Clicked="OnAction" Style="{StaticResource SecondaryButton}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding CanExcuse}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="Excuse this day" Style="{StaticResource RowTitle}" />
+                        <Label Text="{Binding ExcuseDetail}" Style="{StaticResource RowDetail}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="{Binding ExcuseAction}" Clicked="OnExcuse" Style="{StaticResource SecondaryButton}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</pages:LivePage>

@@ -4,30 +4,26 @@ namespace Chores.App.Pages;
 
 public partial class ParentReviewPage : ContentPage
 {
-    private readonly WaitingRow _row;
-    private readonly ParentHomeViewModel _home;
+    private readonly ReviewViewModel _review;
 
-    public ParentReviewPage(WaitingRow row, ParentHomeViewModel home)
+    public ParentReviewPage(ReviewViewModel review)
     {
         InitializeComponent();
-        BindingContext = _row = row;
-        _home = home;
-        Examples.Show("Your example", row.Examples, home.FindExampleAsync);
-        Photo.IsVisible = row.PhotoId is not null;
-        if (Photo.IsVisible)
+        BindingContext = _review = review;
+        Examples.Show("Your example", review.Examples, review.FindExampleAsync);
+        if (review.HasPhoto)
         {
-            Photo.Load(() => home.FindPhotoAsync(row));
+            Photo.Load(review.FindPhotoAsync);
         }
     }
 
     private void OnNoteChanged(object? sender, TextChangedEventArgs e) =>
         SendBack.IsEnabled = !string.IsNullOrWhiteSpace(e.NewTextValue);
 
-    private async void OnApprove(object? sender, EventArgs e) =>
-        await DecideAsync(() => _home.ApproveCommand.ExecuteAsync(_row));
+    private async void OnApprove(object? sender, EventArgs e) => await DecideAsync(_review.ApproveAsync);
 
     private async void OnSendBack(object? sender, EventArgs e) =>
-        await DecideAsync(() => _home.SendBackAsync(_row, Note.Text.Trim()));
+        await DecideAsync(() => _review.SendBackAsync(Note.Text.Trim()));
 
     private async Task DecideAsync(Func<Task> decide)
     {

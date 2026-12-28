@@ -5,20 +5,20 @@
              xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
              NavigationPage.HasNavigationBar="False"
              x:Class="Chores.App.Pages.ParentReviewPage"
-             x:DataType="vm:WaitingRow">
+             x:DataType="vm:ReviewViewModel">
     <Grid SafeAreaEdges="All" RowDefinitions="*,Auto" Padding="20,40,20,26" RowSpacing="16">
         <ScrollView>
             <VerticalStackLayout Spacing="14">
-                <Label Text="{Binding ChoreName}" Style="{StaticResource PageTitle}" />
-                <Label Text="{Binding Detail}" />
-                <controls:PhotoFrame x:Name="Photo" HeightRequest="420" Description="The photo that was sent" />
+                <Label Text="{Binding ChoreName, Mode=OneTime}" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding Detail, Mode=OneTime}" />
+                <controls:PhotoFrame x:Name="Photo" IsVisible="{Binding HasPhoto, Mode=OneTime}" HeightRequest="420" Description="The photo that was sent" />
                 <controls:ExamplePhotos x:Name="Examples" />
-                <Label Text="What needs fixing?" Style="{StaticResource SectionTitle}" />
-                <Editor x:Name="Note" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges"
+                <Label Text="What needs fixing?" IsVisible="{Binding IsWaiting, Mode=OneTime}" Style="{StaticResource SectionTitle}" />
+                <Editor x:Name="Note" IsVisible="{Binding IsWaiting, Mode=OneTime}" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges"
                         FontFamily="Body" TextColor="{StaticResource Ink}" TextChanged="OnNoteChanged" />
             </VerticalStackLayout>
         </ScrollView>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+        <Grid Grid.Row="1" IsVisible="{Binding IsWaiting, Mode=OneTime}" ColumnDefinitions="*,*" ColumnSpacing="10">
             <Button x:Name="SendBack" Text="Send back" IsEnabled="False" Clicked="OnSendBack" Style="{StaticResource SecondaryButton}" />
             <Button x:Name="Approve" Grid.Column="1" Text="Approve" Clicked="OnApprove" Style="{StaticResource PrimaryButton}" />
         </Grid>
