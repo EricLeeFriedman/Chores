@@ -32,9 +32,9 @@ def texts_on_screen() -> list[str]:
 
 
 def find(text: str, enabled: bool = False):
-    """The middle of the first thing on screen whose text contains `text`, or None."""
+    """The middle of the first thing on screen whose text or description contains `text`, or None."""
     for node in nodes():
-        if text in node.get("text", "") and (not enabled or node.get("enabled") == "true"):
+        if (text in node.get("text", "") or text in node.get("content-desc", "")) and (not enabled or node.get("enabled") == "true"):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             return (left + right) // 2, (top + bottom) // 2
     return None
@@ -104,3 +104,15 @@ tap("Review")
 see("9-parent-review", "What needs fixing?", "Send back")
 tap("Approve")
 see("10-parent-approved", "Waiting for you", "1 approved, 1 to do")
+tap("Review")
+tap("Approve")
+wait_for("2 approved, 1 waiting, 1 to do")
+tap("Review")
+see("11-parent-photo", "Put shoes on the shoe rack", "The photo that was sent")
+tap("Write a note")
+adb("shell", "input", "text", "Shoes%sare%smissing")
+tap("Send back")
+see("12-parent-sent-back", "2 approved, 2 to do")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("Maya")
+see("13-kid-sent-back", "2 of 4 approved", "Try again: Shoes are missing")

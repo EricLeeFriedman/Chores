@@ -60,6 +60,11 @@
                 <Setter Property="FontSize" Value="18" />
                 <Setter Property="CornerRadius" Value="18" />
                 <Setter Property="MinimumHeightRequest" Value="58" />
+                <Style.Triggers>
+                    <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.4" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
             <Style x:Key="SecondaryButton" TargetType="Button">
                 <Setter Property="BackgroundColor" Value="White" />
@@ -70,6 +75,11 @@
                 <Setter Property="FontSize" Value="16" />
                 <Setter Property="CornerRadius" Value="18" />
                 <Setter Property="MinimumHeightRequest" Value="48" />
+                <Style.Triggers>
+                    <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.4" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

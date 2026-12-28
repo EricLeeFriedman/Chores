@@ -35,5 +35,6 @@ dotnet test --project tests/Chores.Core.Tests
 dotnet build src/Chores.App -t:Run
 ```
 
-Every pull request also builds an install file. Open the run under **Actions** and download
-`chores-apk`.
+Every pull request runs the tests, builds the app and walks through it on an emulator. Every merge
+to `main` then publishes a signed install file under **Releases**. Signing needs two repository
+secrets: `ANDROID_KEYSTORE` (the key file, base64) and `ANDROID_KEYSTORE_PASSWORD`.
