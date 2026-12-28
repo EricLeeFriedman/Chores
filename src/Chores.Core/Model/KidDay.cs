@@ -79,6 +79,12 @@ public sealed record KidDay
             ? item with { Status = ItemStatus.Approved, DecidedAt = now, DecidedBy = parentId, Note = null }
             : item);
 
+    /// <summary>Takes back <see cref="MarkDone"/>, as long as the kid had never sent it.</summary>
+    public KidDay UndoDone(string choreId) =>
+        Change(choreId, item => item is { Status: ItemStatus.Approved, SentAt: null }
+            ? item with { Status = ItemStatus.ToDo, DecidedAt = null, DecidedBy = null }
+            : item);
+
     private KidDay Change(string choreId, Func<DayItem, DayItem> change)
     {
         var items = Items.Select(i => i.ChoreId == choreId ? change(i) : i).ToList();

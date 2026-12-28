@@ -51,10 +51,23 @@ service cloud.firestore {
           && next.note == null;
       }
 
+      // Takes back marking a chore done that the kid never sent.
+      function parentMayUndo() {
+        let next = request.resource.data;
+        return changesOnly(['status', 'decidedAt', 'decidedBy', 'note'])
+          && resource.data.status == 'approved'
+          && resource.data.sentAt == null
+          && next.status == 'toDo'
+          && next.decidedAt == null
+          && next.decidedBy == null
+          && next.note == null;
+      }
+
       // The first parent to decide settles it, because the chore is no longer waiting after that.
       function parentMay() {
         let next = request.resource.data;
         return changesOnly(['excused'])
+          || parentMayUndo()
           || (changesOnly(['status', 'decidedAt', 'decidedBy', 'note'])
             && next.decidedAt == request.time
             && next.decidedBy == email()

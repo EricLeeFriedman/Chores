@@ -92,6 +92,15 @@ test("a parent can approve and send back what is waiting", async () => {
 test("a settled chore stays settled", () =>
   assertFails(updateDoc(doc(dbOf(PARENT), "items/approved"), decide("sentBack", { note: "Changed my mind" }))));
 
+test("a parent can take back marking a chore done, but not an approval", async () => {
+  const undo = { status: "toDo", decidedAt: null, decidedBy: null, note: null };
+  const db = dbOf(PARENT);
+  await assertSucceeds(updateDoc(doc(db, "items/music"), decide("approved")));
+  await assertFails(updateDoc(doc(dbOf(KID), "items/music"), undo));
+  await assertSucceeds(updateDoc(doc(db, "items/music"), undo));
+  await assertFails(updateDoc(doc(db, "items/approved"), undo));
+});
+
 test("a parent can mark a chore done, excuse it and edit chores", async () => {
   const db = dbOf(PARENT);
   await assertSucceeds(updateDoc(doc(db, "items/music"), decide("approved")));
