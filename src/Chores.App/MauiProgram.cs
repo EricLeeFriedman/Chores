@@ -1,5 +1,6 @@
 using Chores.App.Pages;
 using Chores.Core.Data;
+using CommunityToolkit.Maui;
 
 namespace Chores.App;
 
@@ -10,6 +11,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
+            .UseMauiCommunityToolkitCamera()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("Figtree-Regular.ttf", "Body");
@@ -21,6 +23,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<IUiThread, UiThread>();
         builder.Services.AddSingleton<IFamilyStore, SampleFamilyStore>();
+        builder.Services.AddSingleton<IPhotoStore, SamplePhotoStore>();
         builder.Services.AddSingleton<StartPage>();
 
         return builder.Build();

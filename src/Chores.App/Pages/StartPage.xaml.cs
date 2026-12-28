@@ -7,13 +7,15 @@ namespace Chores.App.Pages;
 public partial class StartPage : ContentPage
 {
     private readonly IFamilyStore _store;
+    private readonly IPhotoStore _photos;
     private readonly IUiThread _ui;
     private readonly TimeProvider _clock;
 
-    public StartPage(IFamilyStore store, IUiThread ui, TimeProvider clock)
+    public StartPage(IFamilyStore store, IPhotoStore photos, IUiThread ui, TimeProvider clock)
     {
         InitializeComponent();
         _store = store;
+        _photos = photos;
         _ui = ui;
         _clock = clock;
     }
@@ -29,8 +31,8 @@ public partial class StartPage : ContentPage
         if (sender is Button { BindingContext: Person person })
         {
             await Navigation.PushAsync(person.Role == Role.Kid
-                ? new KidTodayPage(person, new(_store, _ui, _clock))
-                : new ParentHomePage(person, new(_store, _ui, _clock)));
+                ? new KidTodayPage(person, new(_store, _photos, _ui, _clock))
+                : new ParentHomePage(person, new(_store, _photos, _ui, _clock)));
         }
     }
 }

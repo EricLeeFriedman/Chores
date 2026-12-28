@@ -2,12 +2,11 @@ using System.Globalization;
 using Chores.Core.Data;
 using Chores.Core.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
 namespace Chores.Core.ViewModels;
 
 /// <summary>The kid's list for today and whether they are cleared.</summary>
-public sealed partial class KidTodayViewModel(IFamilyStore store, IUiThread ui, TimeProvider clock) : ObservableObject
+public sealed partial class KidTodayViewModel(IFamilyStore store, IPhotoStore photos, IUiThread ui, TimeProvider clock) : ObservableObject
 {
     private Person? _kid;
     private KidDay? _day;
@@ -41,22 +40,15 @@ public sealed partial class KidTodayViewModel(IFamilyStore store, IUiThread ui, 
 
     public void Hide() => store.DayChanged -= OnDayChanged;
 
-    /// <summary>Sends a chore that doesn't need a photo.</summary>
-    [RelayCommand]
-    private async Task SendAsync(string choreId)
+    /// <summary>Tells the parents a chore is done, with the photo if it needs one.</summary>
+    public async Task SendAsync(string choreId, byte[]? jpeg = null)
     {
         if (_day is { } day)
         {
-            Show(await store.UpdateDayAsync(day.KidId, day.Date, d => d.Send(choreId, clock.GetLocalNow())));
+            var photoId = jpeg is null ? null : await photos.SaveAsync(jpeg);
+            Show(await store.UpdateDayAsync(day.KidId, day.Date, d => d.Send(choreId, clock.GetLocalNow(), photoId)));
         }
     }
-
-    public bool CanSendWithoutPhoto(string choreId) =>
-        _day?.Items.FirstOrDefault(i => i.ChoreId == choreId) is
-        {
-            NeedsPhoto: false,
-            Status: ItemStatus.ToDo or ItemStatus.SentBack,
-        };
 
     private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 

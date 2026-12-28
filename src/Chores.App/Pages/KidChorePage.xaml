@@ -10,10 +10,10 @@
         <VerticalStackLayout Spacing="14">
             <Label Text="{Binding Name}" Style="{StaticResource PageTitle}" />
             <Label Text="{Binding Detail}" FontSize="18" />
-            <Label x:Name="CameraNote" IsVisible="False" Text="This one needs a photo. The camera isn't in this preview yet." />
         </VerticalStackLayout>
         <VerticalStackLayout Grid.Row="1" Spacing="10">
             <Button x:Name="DidIt" Text="I did it" Clicked="OnDidIt" Style="{StaticResource PrimaryButton}" />
+            <Button x:Name="TakePhoto" Text="Take a photo" Clicked="OnTakePhoto" Style="{StaticResource PrimaryButton}" />
             <Label Text="Mom or Dad will check it" HorizontalOptions="Center" Style="{StaticResource RowDetail}" />
         </VerticalStackLayout>
     </Grid>

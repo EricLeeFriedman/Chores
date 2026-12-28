@@ -12,6 +12,7 @@ public class ViewModelTests
 
     private readonly FixedClock _clock = new(At(16));
     private readonly QueuedUi _ui = new();
+    private readonly SamplePhotoStore _photos = new();
     private readonly SampleFamilyStore _store;
 
     public ViewModelTests() => _store = new SampleFamilyStore(_clock);
@@ -19,7 +20,7 @@ public class ViewModelTests
     [Fact]
     public async Task Kid_sees_what_to_act_on_first()
     {
-        var kid = new KidTodayViewModel(_store, _ui, _clock);
+        var kid = new KidTodayViewModel(_store, _photos, _ui, _clock);
         await kid.ShowAsync(Maya);
 
         Assert.Equal("Maya, Thursday", kid.Greeting);
@@ -32,12 +33,12 @@ public class ViewModelTests
     [Fact]
     public async Task Sent_chore_reaches_the_parent_and_the_approval_reaches_the_kid()
     {
-        var kid = new KidTodayViewModel(_store, _ui, _clock);
-        var parent = new ParentHomeViewModel(_store, _ui, _clock);
+        var kid = new KidTodayViewModel(_store, _photos, _ui, _clock);
+        var parent = new ParentHomeViewModel(_store, _photos, _ui, _clock);
         await kid.ShowAsync(Maya);
         await parent.ShowAsync(Dad);
 
-        await kid.SendCommand.ExecuteAsync("maya-music");
+        await kid.SendAsync("maya-music");
         _ui.Run();
         var row = Assert.Single(parent.Waiting, w => w.ChoreId == "maya-music");
         Assert.Equal("Maya, 4:00 PM, no photo", row.Detail);
@@ -52,31 +53,36 @@ public class ViewModelTests
     [Fact]
     public async Task Parent_can_still_review_yesterday()
     {
-        var kid = new KidTodayViewModel(_store, _ui, _clock);
+        var kid = new KidTodayViewModel(_store, _photos, _ui, _clock);
         await kid.ShowAsync(Maya);
-        await kid.SendCommand.ExecuteAsync("maya-music");
+        await kid.SendAsync("maya-music");
 
         _clock.Now = At(7, 0, dayOffset: 1);
-        var parent = new ParentHomeViewModel(_store, _ui, _clock);
+        var parent = new ParentHomeViewModel(_store, _photos, _ui, _clock);
         await parent.ShowAsync(Dad);
 
         Assert.Contains(parent.Waiting, w => w.Detail == "Maya, Thu 4:00 PM, no photo");
     }
 
     [Fact]
-    public async Task Photo_chore_cannot_be_sent_from_the_list()
+    public async Task Photo_reaches_the_parent_with_the_chore()
     {
-        var kid = new KidTodayViewModel(_store, _ui, _clock);
+        var kid = new KidTodayViewModel(_store, _photos, _ui, _clock);
         await kid.ShowAsync(Maya);
+        await kid.SendAsync("maya-shoes", [1, 2, 3]);
 
-        Assert.False(kid.CanSendWithoutPhoto("maya-shoes"));
-        Assert.True(kid.CanSendWithoutPhoto("maya-music"));
+        var parent = new ParentHomeViewModel(_store, _photos, _ui, _clock);
+        await parent.ShowAsync(Dad);
+        var row = Assert.Single(parent.Waiting, w => w.ChoreId == "maya-shoes");
+
+        Assert.Equal("Maya, 4:00 PM", row.Detail);
+        Assert.Equal([1, 2, 3], await parent.FindPhotoAsync(row));
     }
 
     [Fact]
     public async Task Hidden_screen_stops_listening()
     {
-        var kid = new KidTodayViewModel(_store, _ui, _clock);
+        var kid = new KidTodayViewModel(_store, _photos, _ui, _clock);
         await kid.ShowAsync(Maya);
         kid.Hide();
 

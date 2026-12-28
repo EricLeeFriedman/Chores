@@ -7,13 +7,13 @@ using CommunityToolkit.Mvvm.Input;
 namespace Chores.Core.ViewModels;
 
 /// <summary>A chore waiting for a parent to decide.</summary>
-public sealed record WaitingRow(string KidId, DateOnly Date, string ChoreId, string ChoreName, string Detail);
+public sealed record WaitingRow(string KidId, DateOnly Date, string ChoreId, string ChoreName, string Detail, string? PhotoId);
 
 /// <summary>One kid's day at a glance.</summary>
 public sealed record KidCard(string KidId, string Name, string Status, string Detail, bool IsCleared);
 
 /// <summary>Everything waiting for a parent, and how each kid is doing today.</summary>
-public sealed partial class ParentHomeViewModel(IFamilyStore store, IUiThread ui, TimeProvider clock) : ObservableObject
+public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore photos, IUiThread ui, TimeProvider clock) : ObservableObject
 {
     /// <summary>Photos are kept this long, so nothing older can still be reviewed.</summary>
     private const int ReviewDays = 14;
@@ -65,6 +65,10 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IUiThread ui
     public Task SendBackAsync(WaitingRow row, string note) =>
         DecideAsync(row, (day, parent, now) => day.SendBack(row.ChoreId, parent, note, now));
 
+    /// <summary>The photo sent with a chore, or null if there is none or it has been deleted.</summary>
+    public Task<byte[]?> FindPhotoAsync(WaitingRow row) =>
+        row.PhotoId is { } id ? photos.FindAsync(id) : Task.FromResult<byte[]?>(null);
+
     private async Task DecideAsync(WaitingRow row, Func<KidDay, string, DateTimeOffset, KidDay> decide)
     {
         if (_parent is { } parent)
@@ -97,7 +101,7 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IUiThread ui
                from item in day.Items
                where item.Status == ItemStatus.Waiting
                orderby item.SentAt
-               select new WaitingRow(day.KidId, day.Date, item.ChoreId, item.Name, Describe(names[day.KidId], day, item, today)),
+               select new WaitingRow(day.KidId, day.Date, item.ChoreId, item.Name, Describe(names[day.KidId], day, item, today), item.PhotoId),
         ];
         Kids =
         [

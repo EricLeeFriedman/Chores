@@ -14,6 +14,16 @@ public partial class ParentReviewPage : ContentPage
         _home = home;
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (Photo.Source is null && await _home.FindPhotoAsync(_row) is { } jpeg)
+        {
+            Photo.Source = ImageSource.FromStream(() => new MemoryStream(jpeg));
+            Photo.IsVisible = true;
+        }
+    }
+
     private void OnNoteChanged(object? sender, TextChangedEventArgs e) =>
         SendBack.IsEnabled = !string.IsNullOrWhiteSpace(e.NewTextValue);
 

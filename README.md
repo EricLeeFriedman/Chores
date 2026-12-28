@@ -3,8 +3,9 @@
 A private Android app for one family. Each kid has a daily list of things to finish, a parent
 approves each one, and the kid is **cleared** once everything is approved.
 
-The app currently runs on a made-up family held in memory. Sign-in, shared data, photos and
-notifications are not connected yet.
+The app currently runs on a made-up family held in memory. Photos are taken live
+in the app, with no way to pick one from the gallery. Sign-in, shared data and notifications are
+not connected yet.
 
 ## Rules for the code
 
