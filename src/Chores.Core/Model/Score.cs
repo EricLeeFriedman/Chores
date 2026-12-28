@@ -37,12 +37,11 @@ public readonly record struct Score(int Done, int Total)
         return new Score(done, total);
     }
 
-    /// <summary>The Monday-to-Sunday week that <paramref name="today"/> is in.</summary>
-    public static Score OfWeek(IEnumerable<KidDay> days, DateOnly today)
-    {
-        var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
-        return Of(days.Where(d => d.Date >= monday), today);
-    }
+    /// <summary>The start of the Monday-to-Sunday week that <paramref name="date"/> is in.</summary>
+    public static DateOnly MondayOf(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
+
+    public static Score OfWeek(IEnumerable<KidDay> days, DateOnly monday, DateOnly today) =>
+        Of(days.Where(d => d.Date >= monday && d.Date < monday.AddDays(7)), today);
 
     /// <summary>The rolling score that decides whether privileges are unlocked.</summary>
     public static Score OfUnlockWindow(IEnumerable<KidDay> days, DateOnly today) =>

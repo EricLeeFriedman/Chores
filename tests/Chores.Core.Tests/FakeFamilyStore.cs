@@ -45,6 +45,13 @@ internal sealed class FakeFamilyStore : IFamilyStore
     public IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed) =>
         Watch(() => changed([.. _days.Values.Where(d => (kidId is null || d.KidId == kidId) && d.Date >= from && d.Date <= to)]));
 
+    /// <summary>Makes counting fail, like a lost connection.</summary>
+    public bool IsOffline { get; set; }
+
+    public Task<Score> ScoreAllTimeAsync(string kidId, DateOnly today) => IsOffline
+        ? Task.FromException<Score>(new IOException("No connection"))
+        : Task.FromResult(Score.Of(_days.Values.Where(d => d.KidId == kidId), today));
+
     public Task SaveAsync(KidDay before, KidDay after)
     {
         Put(after);
@@ -76,7 +83,7 @@ internal sealed class FakeFamilyStore : IFamilyStore
         return Task.CompletedTask;
     }
 
-    private void Put(KidDay day) => _days[(day.KidId, day.Date)] = day;
+    public void Put(KidDay day) => _days[(day.KidId, day.Date)] = day;
 
     private Watcher Watch(Action report)
     {

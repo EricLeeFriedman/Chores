@@ -37,6 +37,25 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
             _background,
             items => changed(Documents.ToDays(items, clock.LocalTimeZone)));
 
+    // Follows the same rules as Score.Of.
+    public Task<Score> ScoreAllTimeAsync(string kidId, DateOnly today) => Task.Run(async () =>
+    {
+        var counted = Cloud.Firestore.Collection("items")
+            .WhereEqualTo("kidId", kidId)
+            .WhereEqualTo("excused", false)
+            .WhereLessThan("date", Documents.ToText(today)!);
+        var done = CountAsync(ItemStatus.Approved);
+        var missed = CountAsync(ItemStatus.ToDo, ItemStatus.SentBack);
+        return new Score(await done, await done + await missed);
+
+        async Task<int> CountAsync(params ItemStatus[] statuses)
+        {
+            var query = counted.WhereIn("status", [.. statuses.Select(s => new Java.Lang.String(Documents.ToText(s)))]);
+            var count = await query.Count().Get(AggregateSource.Server!).AsAsync<AggregateQuerySnapshot>();
+            return (int)count.Count;
+        }
+    });
+
     public IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed) =>
         new Watch(
             () => Cloud.Firestore.Collection("chores"),
