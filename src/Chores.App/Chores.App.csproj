@@ -28,6 +28,13 @@
     <PackageReference Include="Xamarin.Firebase.Storage" Version="123.0.0.1" />
   </ItemGroup>
 
+  <!-- MAUI brings older versions of these than Firebase's other packages work with. -->
+  <ItemGroup>
+    <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
+    <PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="2.0.3" />
+  </ItemGroup>
+
   <!-- Without the real google-services.json, the app connects to the Firebase emulators. -->
   <PropertyGroup>
     <GoogleServicesFile>google-services.json</GoogleServicesFile>
