@@ -1,4 +1,5 @@
 using System.Globalization;
+using Android.Runtime;
 using Chores.Core.Model;
 using Firebase;
 using Firebase.Firestore;
@@ -28,6 +29,7 @@ internal static class Documents
         NeedsPhoto = (bool)chore.GetBoolean("needsPhoto")!,
         Deadline = ToDeadline(chore),
         Paused = (bool)chore.GetBoolean("paused")!,
+        Examples = ToExamples(chore),
     };
 
     public static Dictionary<string, Java.Lang.Object> ToFields(Chore chore) => new()
@@ -39,6 +41,7 @@ internal static class Documents
         ["needsPhoto"] = chore.NeedsPhoto,
         ["deadline"] = chore.Deadline?.ToString(TimeFormat, CultureInfo.InvariantCulture)!,
         ["paused"] = chore.Paused,
+        ["examples"] = new JavaList<string>(chore.Examples),
     };
 
     /// <summary>Groups items into days, with what is due first at the top.</summary>
@@ -87,6 +90,7 @@ internal static class Documents
         Name = item.GetString("name")!,
         NeedsPhoto = (bool)item.GetBoolean("needsPhoto")!,
         Deadline = ToDeadline(item),
+        Examples = ToExamples(item),
         Status = Enum.Parse<ItemStatus>(item.GetString("status")!, ignoreCase: true),
         SentAt = ToTime(item, "sentAt", zone),
         PhotoId = item.GetString("photoId"),
@@ -99,6 +103,12 @@ internal static class Documents
 
     private static TimeOnly? ToDeadline(DocumentSnapshot document) =>
         document.GetString("deadline") is { } time ? TimeOnly.ParseExact(time, TimeFormat, CultureInfo.InvariantCulture) : null;
+
+    private static IReadOnlyList<string> ToExamples(DocumentSnapshot document)
+    {
+        using var ids = document.Get("examples");
+        return ids is null ? [] : [.. new JavaList<string>(ids.Handle, JniHandleOwnership.DoNotTransfer).OfType<string>()];
+    }
 
     // Until the server has set a time, Firestore estimates it.
     private static DateTimeOffset? ToTime(DocumentSnapshot item, string field, TimeZoneInfo zone) =>

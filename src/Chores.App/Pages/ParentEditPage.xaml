@@ -42,6 +42,14 @@
                     </Grid>
                 </Border>
 
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Example photos" Style="{StaticResource RowTitle}" />
+                    <Label Text="Show what done looks like, with up to 3" Style="{StaticResource RowDetail}" />
+                    <HorizontalStackLayout x:Name="Examples" Spacing="10">
+                        <Button x:Name="AddExample" Text="+" IsVisible="{Binding CanAddExample}" Clicked="OnAddExample" WidthRequest="72" HeightRequest="72" SemanticProperties.Description="Add an example photo" Style="{StaticResource SecondaryButton}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
                 <Grid x:Name="Existing" ColumnDefinitions="*,*,*" ColumnSpacing="8">
                     <Button x:Name="Copy" Text="Copy to…" Clicked="OnCopy" Style="{StaticResource SecondaryButton}" />
                     <Button Grid.Column="1" Text="{Binding PauseText, Mode=OneTime}" Clicked="OnPause" Style="{StaticResource SecondaryButton}" />

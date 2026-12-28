@@ -8,11 +8,12 @@ public class EditingTests
 {
     private readonly QueuedUi _ui = new();
     private readonly FakeFamilyStore _store = new(At(16));
+    private readonly FakePhotoStore _photos = new();
     private readonly ParentChoresViewModel _parent;
 
     public EditingTests()
     {
-        _parent = new ParentChoresViewModel(_store, _ui, new FixedClock(At(16)));
+        _parent = new ParentChoresViewModel(_store, _photos, _ui, new FixedClock(At(16)));
         _parent.Show();
         _ui.Run();
         Pick("Maya");
@@ -74,7 +75,7 @@ public class EditingTests
 
         var row = Row("Put shoes on the shoe rack");
         Assert.Equal("Mon, Tue, Wed, Thu, Fri, Sat, photo, by 7:00 PM", row.Detail);
-        Assert.Equal(before with { Days = Weekdays.EveryDay & ~Weekdays.Sunday, Deadline = new(19, 0) }, row.Chore);
+        Assert.Equivalent(before with { Days = Weekdays.EveryDay & ~Weekdays.Sunday, Deadline = new(19, 0) }, row.Chore, strict: true);
     }
 
     [Fact]
@@ -101,6 +102,41 @@ public class EditingTests
         _ui.Run();
 
         Assert.DoesNotContain(_parent.Chores, c => c.Name == "Rake leaves");
+    }
+
+    [Fact]
+    public async Task Example_photos_are_kept_and_can_be_removed()
+    {
+        var edit = _parent.Edit(Row("Unpack lunch").Chore);
+        edit.AddExample([1]);
+        edit.AddExample([2]);
+        edit.AddExample([3]);
+        Assert.False(edit.CanAddExample);
+        await edit.SaveAsync();
+        _ui.Run();
+
+        edit = _parent.Edit(Row("Unpack lunch").Chore);
+        Assert.Equal([2], await edit.FindAsync(edit.Examples[1]));
+        edit.RemoveExample(edit.Examples[0]);
+        Assert.Equal(1, edit.ExamplesLeft);
+        await edit.SaveAsync();
+        _ui.Run();
+
+        Assert.Equal(2, Row("Unpack lunch").Chore.Examples.Count);
+    }
+
+    [Fact]
+    public async Task Saving_can_be_tried_again_after_a_lost_connection()
+    {
+        var edit = _parent.Edit(Row("Unpack lunch").Chore);
+        edit.AddExample([1]);
+        _photos.FailOnce = true;
+        await Assert.ThrowsAsync<IOException>(edit.SaveAsync);
+        Assert.Empty(Row("Unpack lunch").Chore.Examples);
+
+        await edit.SaveAsync();
+        _ui.Run();
+        Assert.Equal([1], await _photos.FindExampleAsync(Assert.Single(Row("Unpack lunch").Chore.Examples)));
     }
 
     private SetUpRow Row(string name) => Assert.Single(_parent.Chores, c => c.Name == name);

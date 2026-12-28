@@ -35,6 +35,9 @@ public sealed record Chore
 
     public bool Paused { get; init; }
 
+    /// <summary>Ids of photos that show what done looks like.</summary>
+    public IReadOnlyList<string> Examples { get; init; } = [];
+
     public bool IsDueOn(DateOnly date)
     {
         if (Paused)

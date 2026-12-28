@@ -14,6 +14,7 @@ public partial class KidChorePage : ContentPage
         _today = today;
         DidIt.IsVisible = !chore.NeedsPhoto;
         TakePhoto.IsVisible = chore.NeedsPhoto;
+        Examples.Show("What done looks like", chore.Examples, today.FindExampleAsync);
     }
 
     private async void OnDidIt(object? sender, EventArgs e)
@@ -23,15 +24,12 @@ public partial class KidChorePage : ContentPage
         await Navigation.PopAsync();
     }
 
-    private async void OnTakePhoto(object? sender, EventArgs e)
-    {
-        if (await Permissions.RequestAsync<Permissions.Camera>() == PermissionStatus.Granted)
+    private async void OnTakePhoto(object? sender, EventArgs e) =>
+        await CameraPage.OpenAsync(this, _chore.Name, "Send", async jpeg =>
         {
-            await Navigation.PushAsync(new KidCameraPage(_chore, _today));
-        }
-        else if (await DisplayAlertAsync("The camera is off", "Allow the camera for this app in your phone's settings.", "Open settings", "Not now"))
-        {
-            AppInfo.ShowSettingsUI();
-        }
-    }
+            await _today.SendAsync(_chore.ChoreId, jpeg);
+
+            // Go straight back to today's list from the camera.
+            Navigation.RemovePage(this);
+        });
 }

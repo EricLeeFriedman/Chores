@@ -56,6 +56,15 @@ def wait_for(text: str, enabled: bool = False):
     sys.exit(f"Never saw: {text}")
 
 
+def wait_for_count(text: str, count: int) -> None:
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    while sum(text in node.get("content-desc", "") for node in nodes()) != count:
+        if time.monotonic() > deadline:
+            screenshot("failed")
+            sys.exit(f"Never saw {count} of: {text}")
+        time.sleep(0.5)
+
+
 def tap(text: str) -> None:
     # Screens slide and the keyboard pushes things up, so wait until it stops moving.
     before, spot = None, wait_for(text, enabled=True)
@@ -144,7 +153,21 @@ see("15-parent-edit", "Edit Maya's chore", "Photo needed", "7:00 PM", "Remove")
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
 tap("Add a chore")
 type_into("What needs doing?", "Feed the cat")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
 tap("One time")
+tap("Add an example photo")
+tap("Take a photo")
+tap("Snap")
+tap("Use photo")
+wait_for("Example photo, tap to remove")
+adb("push", str(shots / "1-sign-in.png"), "/sdcard/Pictures/example.png")
+adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+tap("Add an example photo")
+tap("Choose from gallery")
+see("16-parent-gallery", "Photo taken on")
+tap("Photo taken on")
+tap("Add (1)")
+wait_for_count("Example photo, tap to remove", 2)
 see("16-parent-new-chore", "New chore for Maya")
 tap("Save")
 see("17-parent-added", "Feed the cat", "only, photo")
@@ -153,3 +176,5 @@ wait_for("2 approved, 3 to do")
 tap("Sign out")
 tap("Maya")
 see("18-kid-sent-back", "2 of 5 approved", "Try again: Shoes are missing", "Feed the cat")
+tap("Feed the cat")
+see("19-kid-example", "What done looks like", "Example photo")

@@ -23,7 +23,7 @@ public sealed class Screens(IServiceProvider services)
             ? new NavigationPage(new KidTodayPage(person, new(store, photos, ui, clock), account, this))
             : new ParentTabs(
                 new ParentHomePage(person, new(store, photos, ui, clock), account, this),
-                new ParentChoresPage(new(store, ui, clock))));
+                new ParentChoresPage(new(store, photos, ui, clock))));
     }
 
     private static void Show(Page page) => Application.Current!.Windows[0].Page = page;

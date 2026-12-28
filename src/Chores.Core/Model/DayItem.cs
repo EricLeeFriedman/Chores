@@ -18,6 +18,7 @@ public sealed record DayItem
     public required string Name { get; init; }
     public bool NeedsPhoto { get; init; }
     public TimeOnly? Deadline { get; init; }
+    public IReadOnlyList<string> Examples { get; init; } = [];
 
     public ItemStatus Status { get; init; }
     public DateTimeOffset? SentAt { get; init; }
@@ -41,5 +42,6 @@ public sealed record DayItem
         Name = chore.Name,
         NeedsPhoto = chore.NeedsPhoto,
         Deadline = chore.Deadline,
+        Examples = chore.Examples,
     };
 }

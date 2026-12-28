@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:model="clr-namespace:Chores.Core.Model;assembly=Chores.Core"
+             xmlns:controls="clr-namespace:Chores.App.Controls"
              xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
              NavigationPage.HasNavigationBar="False"
              x:Class="Chores.App.Pages.ParentReviewPage"
@@ -11,8 +11,8 @@
             <VerticalStackLayout Spacing="14">
                 <Label Text="{Binding ChoreName}" Style="{StaticResource PageTitle}" />
                 <Label Text="{Binding Detail}" />
-                <Label x:Name="PhotoStatus" IsVisible="False" />
-                <Image x:Name="Photo" IsVisible="False" Aspect="AspectFit" HeightRequest="420" SemanticProperties.Description="The photo that was sent" />
+                <controls:PhotoFrame x:Name="Photo" HeightRequest="420" Description="The photo that was sent" />
+                <controls:ExamplePhotos x:Name="Examples" />
                 <Label Text="What needs fixing?" Style="{StaticResource SectionTitle}" />
                 <Editor x:Name="Note" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges"
                         FontFamily="Body" TextColor="{StaticResource Ink}" TextChanged="OnNoteChanged" />

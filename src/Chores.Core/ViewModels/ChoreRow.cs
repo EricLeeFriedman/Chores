@@ -4,9 +4,9 @@ using Chores.Core.Model;
 namespace Chores.Core.ViewModels;
 
 /// <summary>A chore as the kid sees it in today's list.</summary>
-public sealed record ChoreRow(string ChoreId, string Name, string Detail, ItemStatus Status, bool NeedsPhoto)
+public sealed record ChoreRow(string ChoreId, string Name, string Detail, ItemStatus Status, bool NeedsPhoto, IReadOnlyList<string> Examples)
 {
-    public static ChoreRow From(DayItem item) => new(item.ChoreId, item.Name, Describe(item), item.Status, item.NeedsPhoto);
+    public static ChoreRow From(DayItem item) => new(item.ChoreId, item.Name, Describe(item), item.Status, item.NeedsPhoto, item.Examples);
 
     /// <summary>Shown in the circle, so the status never depends on color alone.</summary>
     public string Symbol => Status switch

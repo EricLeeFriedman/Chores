@@ -4,6 +4,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Chores.Core.ViewModels;
 
+/// <summary>An example photo, which has an id once it is stored and a JPEG once it is on the phone.</summary>
+public sealed class ExamplePhoto
+{
+    internal string? Id { get; set; }
+
+    internal byte[]? Jpeg { get; set; }
+}
+
 /// <summary>A new chore for one kid, or changes to one they have.</summary>
 public sealed partial class EditChoreViewModel : ObservableObject
 {
@@ -13,15 +21,20 @@ public sealed partial class EditChoreViewModel : ObservableObject
         Weekdays.Friday, Weekdays.Saturday, Weekdays.Sunday,
     ];
 
+    private const int MaxExamples = 3;
+
     private static readonly TimeSpan UsualDeadline = new(19, 0, 0);
 
+    private readonly List<ExamplePhoto> _examples;
     private readonly IFamilyStore _store;
+    private readonly IPhotoStore _photos;
     private readonly Person _kid;
     private readonly DateOnly _today;
 
-    public EditChoreViewModel(IFamilyStore store, Person kid, Chore? chore, DateOnly today)
+    public EditChoreViewModel(IFamilyStore store, IPhotoStore photos, Person kid, Chore? chore, DateOnly today)
     {
         _store = store;
+        _photos = photos;
         _kid = kid;
         _today = today;
         Chore = chore;
@@ -35,6 +48,7 @@ public sealed partial class EditChoreViewModel : ObservableObject
         NeedsPhoto = chore?.NeedsPhoto ?? true;
         HasDeadline = chore?.Deadline is not null;
         Deadline = chore?.Deadline?.ToTimeSpan() ?? UsualDeadline;
+        _examples = [.. (chore?.Examples ?? []).Select(id => new ExamplePhoto { Id = id })];
     }
 
     /// <summary>The chore being changed, or null for a new one.</summary>
@@ -84,6 +98,13 @@ public sealed partial class EditChoreViewModel : ObservableObject
     [ObservableProperty]
     public partial TimeSpan Deadline { get; set; }
 
+    public IReadOnlyList<ExamplePhoto> Examples => _examples;
+
+    /// <summary>How many more example photos fit.</summary>
+    public int ExamplesLeft => MaxExamples - _examples.Count;
+
+    public bool CanAddExample => ExamplesLeft > 0;
+
     public bool CanSave => !string.IsNullOrWhiteSpace(Name) && (IsOneTime || DayChoices.Any(d => d.IsOn));
 
     public void PickMode(Choice mode) => IsOneTime = mode == OneTime;
@@ -94,7 +115,35 @@ public sealed partial class EditChoreViewModel : ObservableObject
         OnPropertyChanged(nameof(CanSave));
     }
 
-    public Task SaveAsync() => _store.SaveAsync(new Chore
+    public ExamplePhoto AddExample(byte[] jpeg)
+    {
+        var photo = new ExamplePhoto { Jpeg = jpeg };
+        _examples.Add(photo);
+        OnPropertyChanged(nameof(CanAddExample));
+        return photo;
+    }
+
+    public void RemoveExample(ExamplePhoto photo)
+    {
+        _examples.Remove(photo);
+        OnPropertyChanged(nameof(CanAddExample));
+    }
+
+    public async Task<byte[]?> FindAsync(ExamplePhoto photo) => photo.Jpeg ??= await _photos.FindExampleAsync(photo.Id!);
+
+    /// <summary>With new example photos, this needs a connection and throws without one. It can then be tried again.</summary>
+    public async Task SaveAsync()
+    {
+        // A removed photo stays stored, because past days and copies of the chore can still show it.
+        foreach (var photo in _examples)
+        {
+            photo.Id ??= await _photos.SaveExampleAsync(photo.Jpeg!);
+        }
+
+        await _store.SaveAsync(ToChore());
+    }
+
+    private Chore ToChore() => new()
     {
         Id = Chore?.Id ?? NewId(),
         KidId = _kid.Id,
@@ -104,7 +153,8 @@ public sealed partial class EditChoreViewModel : ObservableObject
         NeedsPhoto = NeedsPhoto,
         Deadline = HasDeadline ? TimeOnly.FromTimeSpan(Deadline) : null,
         Paused = Chore?.Paused ?? false,
-    });
+        Examples = [.. _examples.Select(p => p.Id!)],
+    };
 
     internal static string NewId() => Guid.NewGuid().ToString("N");
 }

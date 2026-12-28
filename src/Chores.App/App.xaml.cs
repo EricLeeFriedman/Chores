@@ -12,5 +12,9 @@ public partial class App : Application
 
     // Pages use the styles in App.xaml, so they can only be created once those have loaded.
     protected override Window CreateWindow(IActivationState? activationState) =>
-        new(_services.GetRequiredService<Screens>().CreateSignIn());
+        new(_services.GetRequiredService<Screens>().CreateSignIn())
+        {
+            // White clock and icons, because the bar behind them is dark blue.
+            StatusBarTheme = StatusBarTheme.Dark,
+        };
 }
