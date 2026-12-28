@@ -107,7 +107,7 @@ internal static class Documents
     private static IReadOnlyList<string> ToExamples(DocumentSnapshot document)
     {
         using var ids = document.Get("examples");
-        return ids is null ? [] : [.. new JavaList<string>(ids.Handle, JniHandleOwnership.DoNotTransfer)];
+        return ids is null ? [] : [.. new JavaList<string>(ids.Handle, JniHandleOwnership.DoNotTransfer).OfType<string>()];
     }
 
     // Until the server has set a time, Firestore estimates it.
