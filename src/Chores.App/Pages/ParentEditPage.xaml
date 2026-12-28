@@ -28,7 +28,7 @@
                             <Label Text="Photo needed" Style="{StaticResource RowTitle}" />
                             <Label Text="Taken live in the app's camera" Style="{StaticResource RowDetail}" />
                         </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding NeedsPhoto}" OnColor="{StaticResource Green}" SemanticProperties.Description="Photo needed" />
+                        <Switch Grid.Column="1" IsToggled="{Binding NeedsPhoto}" OnColor="{StaticResource Green}" ThumbColor="White" SemanticProperties.Description="Photo needed" />
                     </Grid>
                 </Border>
                 <Border Style="{StaticResource Card}">
@@ -37,7 +37,7 @@
                             <Label Text="Deadline" Style="{StaticResource RowTitle}" />
                             <Label Text="Marked late after this time" Style="{StaticResource RowDetail}" />
                         </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding HasDeadline}" OnColor="{StaticResource Green}" SemanticProperties.Description="Deadline" />
+                        <Switch Grid.Column="1" IsToggled="{Binding HasDeadline}" OnColor="{StaticResource Green}" ThumbColor="White" SemanticProperties.Description="Deadline" />
                         <TimePicker Grid.Row="1" Time="{Binding Deadline}" IsVisible="{Binding HasDeadline}" Format="h:mm tt" FontFamily="Body" FontSize="17" TextColor="{StaticResource Ink}" SemanticProperties.Hint="Deadline time" />
                     </Grid>
                 </Border>
