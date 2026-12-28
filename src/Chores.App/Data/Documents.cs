@@ -116,7 +116,7 @@ internal static class Documents
             ? TimeZoneInfo.ConvertTime(DateTimeOffset.FromUnixTimeSeconds(time.Seconds), zone)
             : null;
 
-    private static string ToText(ItemStatus status) => status switch
+    public static string ToText(ItemStatus status) => status switch
     {
         ItemStatus.Waiting => "waiting",
         ItemStatus.SentBack => "sentBack",

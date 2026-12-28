@@ -20,6 +20,12 @@ public interface IFamilyStore
     /// </summary>
     IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed);
 
+    /// <summary>
+    /// The score over every day before today. It is counted on the server, because the phone doesn't
+    /// keep years of days, so it needs a connection and throws without one.
+    /// </summary>
+    Task<Score> ScoreAllTimeAsync(string kidId, DateOnly today);
+
     /// <summary>Watches what parents have set up for every kid. Only parents may.</summary>
     IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed);
 

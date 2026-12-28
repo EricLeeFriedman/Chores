@@ -19,11 +19,16 @@ public sealed class Screens(IServiceProvider services)
         var clock = services.GetRequiredService<TimeProvider>();
         var account = services.GetRequiredService<Data.Account>();
 
+        var history = new HistoryPage(new(store, photos, ui, clock, person));
+
         Show(person.Role == Role.Kid
-            ? new NavigationPage(new KidTodayPage(person, new(store, photos, ui, clock), account, this))
-            : new ParentTabs(
-                new ParentHomePage(person, new(store, photos, ui, clock), account, this),
-                new ParentChoresPage(new(store, photos, ui, clock))));
+            ? new Tabs(
+                ("Today", "tab_chores.png", new KidTodayPage(person, new(store, photos, ui, clock), account, this)),
+                ("My score", "tab_history.png", history))
+            : new Tabs(
+                ("Home", "tab_home.png", new ParentHomePage(person, new(store, photos, ui, clock), account, this)),
+                ("Chores", "tab_chores.png", new ParentChoresPage(new(store, photos, ui, clock))),
+                ("History", "tab_history.png", history)));
         Data.Phone.Register(person.Id);
     }
 

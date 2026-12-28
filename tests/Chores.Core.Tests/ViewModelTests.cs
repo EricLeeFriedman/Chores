@@ -133,6 +133,41 @@ public class ViewModelTests
     }
 
     [Fact]
+    public void Scores_show_the_week_the_month_and_all_time()
+    {
+        // Today is a Thursday, so two days ago is this week and five days ago is last week.
+        AddPast(daysAgo: 2, done: 9, missed: 1);
+        AddPast(daysAgo: 5, done: 8, missed: 0);
+        AddPast(daysAgo: 31, done: 0, missed: 2);
+        var history = ShowHistory(Maya);
+
+        Assert.Equal(("90%", "9 of 10, through yesterday"), (history.Week, history.WeekDetail));
+        Assert.Equal(("94%", "On or above the 90% line"), (history.Month, history.MonthDetail));
+        Assert.Equal("85%", history.AllTime);
+        Assert.Equal(
+            [("Tuesday", "9 of 10 approved", ItemStatus.SentBack), ("Today", "1 of 4 approved", ItemStatus.ToDo)],
+            history.Days.Select(d => (d.Name, d.Detail, d.Status)));
+
+        history.PickWeek(history.Weeks[1]);
+        Assert.Equal(("100%", "8 of 8"), (history.Week, history.WeekDetail));
+        Assert.Equal(("Saturday", ItemStatus.Approved), (history.Days.Single().Name, history.Days.Single().Status));
+    }
+
+    [Fact]
+    public void Parent_switches_between_kids_even_without_a_connection()
+    {
+        AddPast(daysAgo: 1, done: 1, missed: 1);
+        _store.IsOffline = true;
+        var history = ShowHistory(Dad);
+        Assert.Equal(("", "Nothing has counted yet"), (history.Week, history.WeekDetail));
+
+        history.PickKid(history.KidChoices.Single(k => k.Text == "Maya"));
+        _ui.Run();
+        Assert.Equal(("50%", "40 below the 90% line", "–"), (history.Week, history.MonthDetail, history.AllTime));
+        Assert.Equal("Maya's Wednesday", history.Open(history.Days[0]).Title);
+    }
+
+    [Fact]
     public async Task Hidden_screen_stops_listening()
     {
         var kid = ShowKid();
@@ -147,6 +182,29 @@ public class ViewModelTests
         Assert.Equal(0, _store.WatchCount);
         Assert.DoesNotContain(kid.Chores, c => c.Status == ItemStatus.Waiting);
         Assert.Single(parent.Waiting);
+    }
+
+    private void AddPast(int daysAgo, int done, int missed) => _store.Put(new KidDay
+    {
+        KidId = "maya",
+        Date = Today.AddDays(-daysAgo),
+        Items =
+        [
+            .. Enumerable.Range(0, done + missed).Select(i => new DayItem
+            {
+                ChoreId = $"{i}",
+                Name = $"{i}",
+                Status = i < done ? ItemStatus.Approved : ItemStatus.ToDo,
+            }),
+        ],
+    });
+
+    private HistoryViewModel ShowHistory(Person viewer)
+    {
+        var history = new HistoryViewModel(_store, _photos, _ui, _clock, viewer);
+        history.Show();
+        _ui.Run();
+        return history;
     }
 
     private KidTodayViewModel ShowKid()

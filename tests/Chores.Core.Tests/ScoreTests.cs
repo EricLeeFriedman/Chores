@@ -41,7 +41,8 @@ public class ScoreTests
         // Today is Thursday: three days ago is Monday, four days ago is Sunday.
         KidDay[] days = [Past(4, ItemStatus.ToDo), Past(3, ItemStatus.Approved)];
 
-        Assert.Equal(new Score(1, 1), Score.OfWeek(days, Today));
+        Assert.Equal(new Score(1, 1), Score.OfWeek(days, Score.MondayOf(Today), Today));
+        Assert.Equal(new Score(0, 1), Score.OfWeek(days, Score.MondayOf(Today).AddDays(-7), Today));
     }
 
     [Fact]
