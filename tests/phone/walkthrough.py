@@ -19,13 +19,21 @@ def adb(*args: str) -> bytes:
     return subprocess.run(["adb", *args], check=True, stdout=subprocess.PIPE).stdout
 
 
-def find(text: str):
-    """The middle of the first thing on screen whose text contains `text`, or None."""
+def nodes():
     dump = adb("exec-out", "uiautomator", "dump", "/dev/tty").decode(errors="replace")
     start, end = dump.find("<?xml"), dump.rfind("</hierarchy>")
     if start < 0 or end < 0:
-        return None
-    for node in ET.fromstring(dump[start : end + len("</hierarchy>")]).iter("node"):
+        return []
+    return list(ET.fromstring(dump[start : end + len("</hierarchy>")]).iter("node"))
+
+
+def texts_on_screen() -> list[str]:
+    return [node.get("text") for node in nodes() if node.get("text")]
+
+
+def find(text: str):
+    """The middle of the first thing on screen whose text contains `text`, or None."""
+    for node in nodes():
         if text in node.get("text", ""):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             return (left + right) // 2, (top + bottom) // 2
@@ -39,7 +47,9 @@ def wait_for(text: str):
             return spot
         time.sleep(0.5)
     screenshot("failed")
-    print(adb("logcat", "-d", "-t", "300", "*:E").decode(errors="replace"))
+    print("On screen:", texts_on_screen())
+    print(adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity|topResumed'; true").decode())
+    print(adb("logcat", "-d", "-t", "400").decode(errors="replace"))
     sys.exit(f"Never saw: {text}")
 
 
