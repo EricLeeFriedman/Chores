@@ -17,10 +17,29 @@ public partial class ParentReviewPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        if (Photo.Source is null && await _home.FindPhotoAsync(_row) is { } jpeg)
+        if (_row.PhotoId is null || Photo.Source is not null)
         {
-            Photo.Source = ImageSource.FromStream(() => new MemoryStream(jpeg));
-            Photo.IsVisible = true;
+            return;
+        }
+
+        PhotoStatus.IsVisible = true;
+        PhotoStatus.Text = "Loading the photo…";
+        try
+        {
+            if (await _home.FindPhotoAsync(_row) is { } jpeg)
+            {
+                Photo.Source = ImageSource.FromStream(() => new MemoryStream(jpeg));
+                Photo.IsVisible = true;
+                PhotoStatus.IsVisible = false;
+            }
+            else
+            {
+                PhotoStatus.Text = "The photo has been deleted.";
+            }
+        }
+        catch (Exception)
+        {
+            PhotoStatus.Text = "The photo didn't load. Check your connection, then go back and open this again.";
         }
     }
 

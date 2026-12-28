@@ -1,30 +1,33 @@
+using Chores.App.Data;
 using Chores.Core.Model;
 using Chores.Core.ViewModels;
 
 namespace Chores.App.Pages;
 
-public partial class KidTodayPage : ContentPage
+public partial class KidTodayPage : LivePage
 {
     private readonly Person _kid;
     private readonly KidTodayViewModel _today;
+    private readonly Account _account;
+    private readonly Screens _screens;
 
-    public KidTodayPage(Person kid, KidTodayViewModel today)
+    public KidTodayPage(Person kid, KidTodayViewModel today, Account account, Screens screens)
     {
         InitializeComponent();
         _kid = kid;
         BindingContext = _today = today;
+        _account = account;
+        _screens = screens;
     }
 
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        await _today.ShowAsync(_kid);
-    }
+    protected override void Start() => _today.Show(_kid);
 
-    protected override void OnDisappearing()
+    protected override void Stop() => _today.Hide();
+
+    private async void OnSignOut(object? sender, EventArgs e)
     {
-        base.OnDisappearing();
-        _today.Hide();
+        await _account.SignOutAsync();
+        _screens.ShowSignIn();
     }
 
     private async void OnChoreTapped(object? sender, TappedEventArgs e)

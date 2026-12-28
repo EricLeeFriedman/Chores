@@ -1,6 +1,7 @@
 """Walks through the installed app on a connected phone or emulator, as a kid and then a parent.
 
 Fails if a screen doesn't show what it should. Saves a screenshot of every screen.
+The app must be built for Firebase's emulators, which must be running and freshly seeded.
 Usage: python3 walkthrough.py <apk> <screenshot folder>
 """
 
@@ -96,7 +97,9 @@ adb("install", "-r", apk)
 activity = adb("shell", "cmd", "package", "resolve-activity", "--brief", APP).decode().split()[-1]
 print(adb("shell", "am", "start", "-W", "-n", activity).decode())
 
-see("1-start", "made-up family", "Maya", "Dad")
+see("1-sign-in", "Maya", "Dad")
+tap("Stranger")
+see("1-stranger", "stranger@example.com isn't in the family yet")
 tap("Maya")
 see("2-kid-today", "Not cleared yet", "1 of 4 approved", "Try again: One shoe is on the floor")
 tap("Practice musical instrument")
@@ -111,7 +114,7 @@ tap("Snap")
 see("6-kid-photo", "Does it look right?", "Retake")
 tap("Send")
 see("7-kid-photo-sent", "1 of 4 approved")
-adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("Sign out")
 tap("Dad")
 see("8-parent-home", "Waiting for you", "Josie,", "Maya,", "1 approved, 2 waiting, 1 to do")
 tap("Review")
@@ -127,6 +130,11 @@ type_into("Write a note", "Shoes are missing")
 see("12-parent-typing", "Shoes are missing")
 tap("Send back")
 see("13-parent-sent-back", "2 approved, 2 to do")
-adb("shell", "input", "keyevent", "KEYCODE_BACK")
+
+# Someone who is signed in goes straight to their own screen.
+adb("shell", "am", "force-stop", APP)
+adb("shell", "am", "start", "-W", "-n", activity)
+see("13-parent-opened-again", "2 approved, 2 to do")
+tap("Sign out")
 tap("Maya")
 see("14-kid-sent-back", "2 of 4 approved", "Try again: Shoes are missing")

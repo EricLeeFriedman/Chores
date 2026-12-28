@@ -6,16 +6,23 @@ namespace Chores.Core.Data;
 /// The family's data. Implementations do all their work off the calling thread, so it is always
 /// safe to call from the UI.
 /// </summary>
+/// <remarks>
+/// A watch reports what is known right away and again after every change, on this phone or another.
+/// It reports on any thread. Dispose it to stop.
+/// </remarks>
 public interface IFamilyStore
 {
-    /// <summary>Raised on any thread when a day changes, on this phone or another.</summary>
-    event Action<KidDay>? DayChanged;
+    IDisposable WatchPeople(Action<IReadOnlyList<Person>> changed);
 
-    Task<IReadOnlyList<Person>> GetPeopleAsync(CancellationToken cancel = default);
+    /// <summary>
+    /// Watches the days in the range, both ends included. Days with nothing to do are left out.
+    /// Kids may only watch their own days, so they must pass their id. Null watches every kid.
+    /// </summary>
+    IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed);
 
-    /// <summary>The kid's days in the range, both ends included, oldest first.</summary>
-    Task<IReadOnlyList<KidDay>> GetDaysAsync(string kidId, DateOnly from, DateOnly to, CancellationToken cancel = default);
-
-    /// <summary>Applies a change to the latest version of a day, so two people can't overwrite each other.</summary>
-    Task<KidDay> UpdateDayAsync(string kidId, DateOnly date, Func<KidDay, KidDay> change, CancellationToken cancel = default);
+    /// <summary>
+    /// Saves what differs between the two. It doesn't wait for a connection: watches show the
+    /// change at once, and show it undone if someone else had already decided.
+    /// </summary>
+    Task SaveAsync(KidDay before, KidDay after);
 }

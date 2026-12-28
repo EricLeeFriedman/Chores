@@ -1,0 +1,71 @@
+using Chores.Core.Data;
+using Chores.Core.Model;
+
+namespace Chores.Core.Tests;
+
+/// <summary>A made-up family held in memory.</summary>
+internal sealed class FakeFamilyStore : IFamilyStore
+{
+    private static readonly Person[] People =
+    [
+        new("maya", "Maya", Role.Kid),
+        new("josie", "Josie", Role.Kid),
+        new("dad", "Dad", Role.Parent),
+    ];
+
+    private readonly Dictionary<(string KidId, DateOnly Date), KidDay> _days = [];
+    private readonly List<Action> _watches = [];
+
+    /// <summary>Maya starts with one chore in each state, and Josie with one waiting.</summary>
+    public FakeFamilyStore(DateTimeOffset now)
+    {
+        Chore[] chores =
+        [
+            new() { Id = "maya-lunch", KidId = "maya", Name = "Unpack lunch", Days = Weekdays.EveryDay },
+            new() { Id = "maya-shoes", KidId = "maya", Name = "Put shoes on the shoe rack", Days = Weekdays.EveryDay, NeedsPhoto = true },
+            new() { Id = "maya-music", KidId = "maya", Name = "Practice musical instrument", Days = Weekdays.EveryDay },
+            new() { Id = "maya-homework", KidId = "maya", Name = "Finish homework", Days = Weekdays.EveryDay },
+            new() { Id = "josie-music", KidId = "josie", Name = "Practice musical instrument", Days = Weekdays.EveryDay },
+        ];
+        var today = DateOnly.FromDateTime(now.DateTime);
+
+        Put(KidDay.Create("maya", today, chores)
+            .Send("maya-lunch", now)
+            .Approve("maya-lunch", "dad", now)
+            .Send("maya-shoes", now, "sample")
+            .SendBack("maya-shoes", "dad", "One shoe is on the floor", now));
+        Put(KidDay.Create("josie", today, chores).Send("josie-music", now));
+    }
+
+    public int WatchCount => _watches.Count;
+
+    public IDisposable WatchPeople(Action<IReadOnlyList<Person>> changed) => Watch(() => changed(People));
+
+    public IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed) =>
+        Watch(() => changed([.. _days.Values.Where(d => (kidId is null || d.KidId == kidId) && d.Date >= from && d.Date <= to)]));
+
+    public Task SaveAsync(KidDay before, KidDay after)
+    {
+        Put(after);
+        foreach (var report in _watches.ToList())
+        {
+            report();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void Put(KidDay day) => _days[(day.KidId, day.Date)] = day;
+
+    private Watcher Watch(Action report)
+    {
+        _watches.Add(report);
+        report();
+        return new Watcher(() => _watches.Remove(report));
+    }
+
+    private sealed class Watcher(Action stop) : IDisposable
+    {
+        public void Dispose() => stop();
+    }
+}

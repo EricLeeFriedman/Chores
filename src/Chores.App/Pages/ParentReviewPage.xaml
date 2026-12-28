@@ -11,6 +11,7 @@
             <VerticalStackLayout Spacing="14">
                 <Label Text="{Binding ChoreName}" Style="{StaticResource PageTitle}" />
                 <Label Text="{Binding Detail}" />
+                <Label x:Name="PhotoStatus" IsVisible="False" />
                 <Image x:Name="Photo" IsVisible="False" Aspect="AspectFit" HeightRequest="420" SemanticProperties.Description="The photo that was sent" />
                 <Label Text="What needs fixing?" Style="{StaticResource SectionTitle}" />
                 <Editor x:Name="Note" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges"

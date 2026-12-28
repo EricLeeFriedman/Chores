@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <!-- The Firebase emulators, as seen from an Android emulator. Everything else must be encrypted. -->
+  <domain-config cleartextTrafficPermitted="true">
+    <domain>10.0.2.2</domain>
+  </domain-config>
+</network-security-config>

@@ -1,5 +1,3 @@
-using Chores.App.Pages;
-
 namespace Chores.App;
 
 public partial class App : Application
@@ -14,5 +12,5 @@ public partial class App : Application
 
     // Pages use the styles in App.xaml, so they can only be created once those have loaded.
     protected override Window CreateWindow(IActivationState? activationState) =>
-        new(new NavigationPage(_services.GetRequiredService<StartPage>()));
+        new(_services.GetRequiredService<Screens>().CreateSignIn());
 }

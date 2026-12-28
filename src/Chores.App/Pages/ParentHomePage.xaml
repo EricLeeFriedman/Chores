@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<pages:LivePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:model="clr-namespace:Chores.Core.Model;assembly=Chores.Core"
+             xmlns:pages="clr-namespace:Chores.App.Pages"
              xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
              NavigationPage.HasNavigationBar="False"
              x:Class="Chores.App.Pages.ParentHomePage"
@@ -47,6 +48,7 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
+            <Button Text="Sign out" Clicked="OnSignOut" Style="{StaticResource QuietButton}" />
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>
+</pages:LivePage>
