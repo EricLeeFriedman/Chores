@@ -80,7 +80,7 @@ public partial class ParentEditPage : ContentPage
 
     private void Show(ExamplePhoto photo)
     {
-        var frame = new PhotoFrame { WidthRequest = 88, HeightRequest = 88, Aspect = Aspect.AspectFill, Description = "Example photo, tap to remove" };
+        var frame = new PhotoFrame { WidthRequest = 72, HeightRequest = 72, Aspect = Aspect.AspectFill, Description = "Example photo, tap to remove" };
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (_, _) =>
         {
