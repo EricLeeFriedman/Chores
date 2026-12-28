@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Chores.App.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Blue">#2346D6</Color>
+            <Color x:Key="Ink">#14203A</Color>
+            <Color x:Key="Muted">#55607A</Color>
+            <Color x:Key="Background">#EEF2F8</Color>
+            <Color x:Key="Green">#0A6B4E</Color>
+            <Color x:Key="Red">#B5340F</Color>
+            <Color x:Key="Peach">#FFE2D6</Color>
+            <Color x:Key="Yellow">#FFC933</Color>
+
+            <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+                <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
+            </Style>
+
+            <Style TargetType="Label">
+                <Setter Property="FontFamily" Value="Body" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+            </Style>
+            <Style x:Key="PageTitle" TargetType="Label">
+                <Setter Property="FontFamily" Value="Heading" />
+                <Setter Property="FontSize" Value="32" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+            </Style>
+            <Style x:Key="SectionTitle" TargetType="Label">
+                <Setter Property="FontFamily" Value="Heading" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+            </Style>
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontFamily" Value="BodySemiBold" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+            </Style>
+            <Style x:Key="RowDetail" TargetType="Label">
+                <Setter Property="FontFamily" Value="Body" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="{StaticResource Muted}" />
+            </Style>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="16,12" />
+                <Setter Property="MinimumHeightRequest" Value="66" />
+            </Style>
+
+            <Style x:Key="PrimaryButton" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource Blue}" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="FontFamily" Value="BodyBold" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="MinimumHeightRequest" Value="58" />
+            </Style>
+            <Style x:Key="SecondaryButton" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="BorderColor" Value="{StaticResource Ink}" />
+                <Setter Property="BorderWidth" Value="2" />
+                <Setter Property="FontFamily" Value="BodyBold" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="MinimumHeightRequest" Value="48" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

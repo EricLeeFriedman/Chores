@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:model="clr-namespace:Chores.Core.Model;assembly=Chores.Core"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.KidTodayPage"
+             x:DataType="vm:KidTodayViewModel">
+    <Grid RowDefinitions="Auto,*">
+        <Border BackgroundColor="{StaticResource Blue}" StrokeThickness="0" StrokeShape="RoundRectangle 0,0,30,30" Padding="22,40,22,24">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="{Binding Greeting}" FontFamily="BodySemiBold" TextColor="White" />
+                <Label Text="{Binding Status}" FontFamily="Heading" FontSize="40" TextColor="White" SemanticProperties.HeadingLevel="Level1" />
+                <ProgressBar Progress="{Binding ProgressFraction}" ProgressColor="#5BE0AE" BackgroundColor="#4DFFFFFF" HeightRequest="12" />
+                <Label Text="{Binding Progress}" TextColor="White" />
+            </VerticalStackLayout>
+        </Border>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="14,16" Spacing="8" BindableLayout.ItemsSource="{Binding Chores}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChoreRow">
+                        <Border Style="{StaticResource Card}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.SentBack}">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Peach}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChoreTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="28,*" ColumnSpacing="14">
+                                <Border WidthRequest="28" HeightRequest="28" VerticalOptions="Center" StrokeShape="Ellipse" Stroke="#8792AA" StrokeThickness="2" BackgroundColor="White">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.Approved}">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Green}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Green}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.Waiting}">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Yellow}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Yellow}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.SentBack}">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Red}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Red}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

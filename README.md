@@ -1,0 +1,36 @@
+# Chores
+
+A private Android app for one family. Each kid has a daily list of things to finish, a parent
+approves each one, and the kid is **cleared** once everything is approved.
+
+The app currently runs on a made-up family held in memory. Sign-in, shared data, photos and
+notifications are not connected yet.
+
+## Rules for the code
+
+- **.NET MAUI**, Android only.
+- **Nothing blocks the UI thread.** No network, storage, loading or image work happens there.
+  Screens only talk to `IFamilyStore`, whose implementations do their work on other threads.
+- **Fast, bug-free and simple.** The rules live in `Chores.Core`, which has no Android code, so
+  tests can cover them. Tests run on every pull request before the app is built.
+- This repository is public. No secrets, family names, email addresses or photos go in it.
+
+## Layout
+
+| Folder | What's in it |
+|---|---|
+| `src/Chores.Core` | Chore schedules, approvals, scores and the logic behind each screen |
+| `src/Chores.App` | The screens and Android code |
+| `tests/Chores.Core.Tests` | Tests for `Chores.Core` |
+
+## Build and test
+
+Needs the .NET 11 SDK and `dotnet workload install maui-android`.
+
+```
+dotnet test --project tests/Chores.Core.Tests
+dotnet build src/Chores.App -t:Run
+```
+
+Every pull request also builds an install file. Open the run under **Actions** and download
+`chores-apk`.
