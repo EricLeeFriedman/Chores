@@ -74,6 +74,10 @@ def see(name: str, *texts: str) -> None:
 apk, shots = sys.argv[1], Path(sys.argv[2])
 shots.mkdir(parents=True, exist_ok=True)
 
+# A new emulator is so busy that its home screen can stop responding, and Android's message about it
+# covers the app. If the app itself stops, its screens never show and the walkthrough still fails.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+
 adb("install", "-r", apk)
 activity = adb("shell", "cmd", "package", "resolve-activity", "--brief", APP).decode().split()[-1]
 print(adb("shell", "am", "start", "-W", "-n", activity).decode())
