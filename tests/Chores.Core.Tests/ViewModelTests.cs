@@ -168,6 +168,23 @@ public class ViewModelTests
     }
 
     [Fact]
+    public async Task Privileges_unlock_at_ninety_percent()
+    {
+        AddPast(daysAgo: 1, done: 9, missed: 1);
+        var history = ShowHistory(Dad);
+        Assert.Equal("Locked until 90%", history.PrivilegesTitle);
+
+        history.PickKid(history.KidChoices.Single(k => k.Text == "Maya"));
+        await history.SavePrivilegesAsync("Later bedtime");
+        _ui.Run();
+        Assert.Equal(("Unlocked", "Later bedtime"), (history.PrivilegesTitle, history.PrivilegesDetail));
+
+        history.PickKid(history.KidChoices.Single(k => k.Text == "Josie"));
+        _ui.Run();
+        Assert.Equal("", history.Privileges);
+    }
+
+    [Fact]
     public async Task Hidden_screen_stops_listening()
     {
         var kid = ShowKid();

@@ -19,4 +19,11 @@ public sealed class Tabs : TabbedPage
             Children.Add(new NavigationPage(page) { Title = title, IconImageSource = icon });
         }
     }
+
+    /// <summary>Goes back to where the app opens, whatever is showing now.</summary>
+    public async void ShowFirst()
+    {
+        CurrentPage = Children[0];
+        await CurrentPage.Navigation.PopToRootAsync(animated: false);
+    }
 }

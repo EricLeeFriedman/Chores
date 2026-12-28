@@ -9,6 +9,9 @@ namespace Chores.Core.ViewModels;
 public sealed record WaitingRow(KidDay Day, DayItem Item, string Detail)
 {
     public string ChoreName => Item.Name;
+
+    /// <summary>What notifications call it.</summary>
+    public string ItemId => $"{Day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}_{Item.ChoreId}";
 }
 
 /// <summary>One kid's day at a glance.</summary>

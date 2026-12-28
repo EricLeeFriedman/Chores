@@ -14,6 +14,7 @@ internal sealed class FakeFamilyStore : IFamilyStore
     ];
 
     private readonly Dictionary<(string KidId, DateOnly Date), KidDay> _days = [];
+    private readonly Dictionary<string, string> _privileges = [];
     private readonly List<Action> _watches = [];
     private readonly List<Chore> _chores;
 
@@ -59,6 +60,15 @@ internal sealed class FakeFamilyStore : IFamilyStore
     }
 
     public IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed) => Watch(() => changed([.. _chores]));
+
+    public IDisposable WatchPrivileges(Action<IReadOnlyDictionary<string, string>> changed) =>
+        Watch(() => changed(new Dictionary<string, string>(_privileges)));
+
+    public Task SavePrivilegesAsync(string kidId, string privileges)
+    {
+        _privileges[kidId] = privileges;
+        return ReportAsync();
+    }
 
     public Task SaveAsync(Chore chore)
     {

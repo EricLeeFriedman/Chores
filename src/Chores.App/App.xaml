@@ -14,6 +14,7 @@
             <Color x:Key="Background">#EEF2F8</Color>
             <Color x:Key="Green">#0A6B4E</Color>
             <Color x:Key="Red">#B5340F</Color>
+            <Color x:Key="Mint">#D3F1E4</Color>
             <Color x:Key="Peach">#FFE2D6</Color>
             <Color x:Key="Yellow">#FFC933</Color>
 

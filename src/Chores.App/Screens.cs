@@ -7,6 +7,15 @@ namespace Chores.App;
 /// <summary>Switches between signing in and a person's own screens, with no way back in between.</summary>
 public sealed class Screens(IServiceProvider services)
 {
+    /// <summary>The item in the notification that was just tapped. The parents' home screen opens it.</summary>
+    public static string? Asked { get; set; }
+
+    public static void Open(string itemId)
+    {
+        Asked = itemId;
+        (Application.Current?.Windows.FirstOrDefault()?.Page as Tabs)?.ShowFirst();
+    }
+
     public Page CreateSignIn() => new NavigationPage(services.GetRequiredService<SignInPage>());
 
     public void ShowSignIn() => Show(CreateSignIn());

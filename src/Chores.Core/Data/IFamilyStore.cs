@@ -29,6 +29,11 @@ public interface IFamilyStore
     /// <summary>Watches what parents have set up for every kid. Only parents may.</summary>
     IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed);
 
+    /// <summary>Watches what a high score unlocks, in a parent's own words, by kid id. Only parents may.</summary>
+    IDisposable WatchPrivileges(Action<IReadOnlyDictionary<string, string>> changed);
+
+    Task SavePrivilegesAsync(string kidId, string privileges);
+
     /// <summary>
     /// Saves what differs between the two. It doesn't wait for a connection: watches show the
     /// change at once, and show it undone if someone else had already decided.
