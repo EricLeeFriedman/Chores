@@ -78,6 +78,14 @@ def tap(text: str) -> None:
     adb("shell", "input", "tap", str(x), str(y))
 
 
+def tap_tab(text: str) -> None:
+    """Taps a tab at the bottom, even when the page above it shows the same text."""
+    wait_for(text)
+    tab = [node for node in nodes() if node.get("text") == text][-1]
+    left, top, right, bottom = map(int, re.findall(r"\d+", tab.get("bounds")))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
 def type_into(text: str, value: str) -> None:
     tap(text)
     deadline = time.monotonic() + TIMEOUT_SECONDS
@@ -219,7 +227,7 @@ tap("My score")
 see("20-kid-score", "91%", "82%", "This week")
 
 # A tapped notification starts the app with the item's id.
-tap("Today")
+tap_tab("Today")
 tap("Finish homework")
 tap("I did it")
 tap("Sign out")
