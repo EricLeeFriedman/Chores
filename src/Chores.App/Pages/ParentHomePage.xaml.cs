@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Chores.App.Data;
 using Chores.Core.Model;
 using Chores.Core.ViewModels;
@@ -16,13 +17,27 @@ public partial class ParentHomePage : LivePage
         InitializeComponent();
         _parent = parent;
         BindingContext = _home = home;
+        _home.PropertyChanged += OnHomeChanged;
         _account = account;
         _screens = screens;
     }
 
     protected override void Start() => _home.Show(_parent);
 
-    protected override void Stop() => _home.Hide();
+    protected override void Stop()
+    {
+        _home.Hide();
+        Screens.Asked = null;
+    }
+
+    private async void OnHomeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(_home.Waiting) && _home.Waiting.FirstOrDefault(w => w.ItemId == Screens.Asked) is { } row)
+        {
+            Screens.Asked = null;
+            await Navigation.PushAsync(new ParentReviewPage(_home.Review(row)));
+        }
+    }
 
     private async void OnSignOut(object? sender, EventArgs e)
     {

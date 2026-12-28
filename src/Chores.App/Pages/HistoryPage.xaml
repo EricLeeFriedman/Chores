@@ -30,6 +30,22 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsParent, Mode=OneTime}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsUnlocked}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Mint}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPrivilegesTapped" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding PrivilegesTitle}" Style="{StaticResource RowTitle}" />
+                    <Label Text="{Binding PrivilegesDetail}" />
+                    <Label Text="Only parents see this. You grant it yourself." Style="{StaticResource RowDetail}" />
+                </VerticalStackLayout>
+            </Border>
+
             <controls:ChoiceBar Choices="{Binding Weeks, Mode=OneTime}" Picked="OnWeekPicked" />
             <HorizontalStackLayout Spacing="14">
                 <Label Text="{Binding Week}" FontFamily="Heading" FontSize="48" />

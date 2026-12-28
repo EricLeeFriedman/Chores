@@ -109,6 +109,12 @@ test("a parent can mark a chore done, excuse it and edit chores", async () => {
   await assertFails(setDoc(doc(dbOf(KID), "chores/new"), { kidId: KID, name: "Nothing" }));
 });
 
+test("only parents see what a score unlocks", async () => {
+  await assertSucceeds(setDoc(doc(dbOf(PARENT), "privileges", KID), { text: "Later bedtime" }));
+  await assertSucceeds(getDocs(collection(dbOf(PARENT), "privileges")));
+  await assertFails(getDoc(doc(dbOf(KID), "privileges", KID)));
+});
+
 test("nobody can add themselves to the family", async () => {
   await assertFails(setDoc(doc(dbOf(STRANGER), "people", STRANGER), { name: "S", role: "parent" }));
   await assertFails(updateDoc(doc(dbOf(KID), "people", KID), { role: "parent" }));

@@ -19,7 +19,9 @@ public sealed partial class HistoryViewModel(
     private IReadOnlyList<Person> _kids = [];
     private IReadOnlyList<KidDay>? _days;
     private Person? _kid;
+    private IReadOnlyDictionary<string, string> _privileges = new Dictionary<string, string>();
     private IDisposable? _peopleWatch;
+    private IDisposable? _privilegesWatch;
     private IDisposable? _daysWatch;
     private int _showing;
 
@@ -54,6 +56,19 @@ public sealed partial class HistoryViewModel(
     [ObservableProperty]
     public partial string AllTime { get; private set; } = "";
 
+    [ObservableProperty]
+    public partial string PrivilegesTitle { get; private set; } = "";
+
+    /// <summary>What a high score unlocks for this kid, in a parent's own words.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrivilegesDetail))]
+    public partial string Privileges { get; private set; } = "";
+
+    public string PrivilegesDetail => Privileges.Length > 0 ? Privileges : "Tap to write what a high score unlocks";
+
+    [ObservableProperty]
+    public partial bool IsUnlocked { get; private set; }
+
     private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
     /// <summary>Call each time the screen appears, so a new day counts.</summary>
@@ -67,22 +82,33 @@ public sealed partial class HistoryViewModel(
         }
 
         var showing = _showing;
-        _peopleWatch = store.WatchPeople(people => ui.Post(() =>
+        _peopleWatch = store.WatchPeople(people => Update(() =>
+        {
+            _kids = [.. people.Where(p => p.Role == Role.Kid).OrderBy(p => p.Name)];
+            KidChoices = [.. _kids.Select(k => new Choice(k.Name))];
+            Select(_kids.FirstOrDefault(k => k.Id == _kid?.Id) ?? _kids.FirstOrDefault());
+        }));
+        _privilegesWatch = store.WatchPrivileges(privileges => Update(() =>
+        {
+            _privileges = privileges;
+            Refresh();
+        }));
+
+        void Update(Action update) => ui.Post(() =>
         {
             // Skip anything still queued from before the screen was hidden.
             if (showing == _showing)
             {
-                _kids = [.. people.Where(p => p.Role == Role.Kid).OrderBy(p => p.Name)];
-                KidChoices = [.. _kids.Select(k => new Choice(k.Name))];
-                Select(_kids.FirstOrDefault(k => k.Id == _kid?.Id) ?? _kids.FirstOrDefault());
+                update();
             }
-        }));
+        });
     }
 
     public void Hide()
     {
         _showing++;
         _peopleWatch?.Dispose();
+        _privilegesWatch?.Dispose();
         _daysWatch?.Dispose();
     }
 
@@ -98,6 +124,8 @@ public sealed partial class HistoryViewModel(
     /// <summary>For a parent to look closer at a day.</summary>
     public ParentDayViewModel Open(HistoryRow row) => new(store, photos, ui, clock, viewer, _kid!, row.Day.Date);
 
+    public Task SavePrivilegesAsync(string privileges) => store.SavePrivilegesAsync(_kid!.Id, privileges);
+
     private void Select(Person? kid)
     {
         foreach (var (choice, person) in KidChoices.Zip(_kids))
@@ -110,7 +138,8 @@ public sealed partial class HistoryViewModel(
             // Never show one kid's numbers under another kid's name.
             _days = null;
             Days = [];
-            Week = WeekDetail = Month = MonthDetail = AllTime = "";
+            Week = WeekDetail = Month = MonthDetail = AllTime = PrivilegesTitle = Privileges = "";
+            IsUnlocked = false;
             MonthFraction = 0;
         }
 
@@ -178,6 +207,9 @@ public sealed partial class HistoryViewModel(
         ];
         Month = Describe(month);
         MonthFraction = month.Total == 0 ? 0 : (double)month.Done / month.Total;
+        IsUnlocked = month.IsUnlocked;
+        PrivilegesTitle = IsUnlocked ? "Unlocked" : $"Locked until {Score.UnlockPercent}%";
+        Privileges = _privileges.GetValueOrDefault(_kid!.Id, "");
         MonthDetail = month switch
         {
             { Percent: null } => "Nothing has counted yet",

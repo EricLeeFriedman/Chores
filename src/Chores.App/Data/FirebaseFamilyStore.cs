@@ -62,6 +62,16 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
             _background,
             chores => changed([.. chores.Select(c => c.ToChore())]));
 
+    public IDisposable WatchPrivileges(Action<IReadOnlyDictionary<string, string>> changed) =>
+        new Watch(
+            () => Cloud.Firestore.Collection("privileges"),
+            _background,
+            privileges => changed(privileges.ToDictionary(p => p.Id, p => p.GetString("text")!)));
+
+    public Task SavePrivilegesAsync(string kidId, string privileges) => Task.Run(() =>
+        LogFailure(Cloud.Firestore.Collection("privileges").Document(kidId)
+            .Set(new JavaDictionary<string, Java.Lang.Object> { ["text"] = privileges! })));
+
     public Task SaveAsync(Chore chore) => Task.Run(() =>
         LogFailure(Cloud.Firestore.Collection("chores").Document(chore.Id)
             .Set(new JavaDictionary<string, Java.Lang.Object>(Documents.ToFields(chore)))));

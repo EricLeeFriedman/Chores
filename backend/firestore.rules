@@ -2,6 +2,7 @@ rules_version = '2';
 
 // people/{email}    who is in the family: name, role ('kid' or 'parent')
 // chores/{id}       what a parent has set up for a kid
+// privileges/{email}  what a kid's high score unlocks, which only parents see
 // items/{id}        one chore on one day, created by the server
 // devices/{phone}   the phones to send notifications to
 //
@@ -28,6 +29,10 @@ service cloud.firestore {
     }
 
     match /chores/{chore} {
+      allow read, write: if role() == 'parent';
+    }
+
+    match /privileges/{kid} {
       allow read, write: if role() == 'parent';
     }
 

@@ -10,7 +10,9 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 APP = "com.jooballin.chores"
 TIMEOUT_SECONDS = 60
@@ -190,6 +192,11 @@ tap("History")
 wait_for("Last 30 days")
 tap("Maya")
 see("17-parent-history", "91%", "82%", "On or above the 90% line")
+tap("Tap to write")
+wait_for("What does it unlock?")
+adb("shell", "input", "text", "Later%sbedtime")
+tap("Save")
+see("17-parent-privileges", "Unlocked", "Later bedtime")
 tap("Last week")
 see("17-parent-last-week", "approved")
 adb("shell", "input", "swipe", "540", "1700", "540", "700")
@@ -203,6 +210,23 @@ tap("Maya")
 see("18-kid-sent-back", "2 of 5 approved", "Try again: Shoes are missing", "Feed the cat")
 tap("Feed the cat")
 see("19-kid-example", "What done looks like", "Example photo")
-adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("Take a photo")
+see("19-kid-example-in-camera", "What done looks like", "Snap")
+tap("Snap")
+tap("Send")
+wait_for("Waiting for approval")
 tap("My score")
 see("20-kid-score", "91%", "82%", "This week")
+
+# A tapped notification starts the app with the item's id.
+tap("Today")
+tap("Finish homework")
+tap("I did it")
+tap("Sign out")
+tap("Dad")
+wait_for("Finish homework")
+tap("Chores")
+wait_for("Add a chore")
+today = datetime.now(ZoneInfo("America/Los_Angeles")).date()
+adb("shell", "am", "start", "-n", activity, "--es", "itemId", f"{today}_maya-homework")
+see("21-parent-from-notification", "Finish homework", "What needs fixing?")

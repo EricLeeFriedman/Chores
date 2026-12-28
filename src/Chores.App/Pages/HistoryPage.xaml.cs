@@ -20,6 +20,16 @@ public partial class HistoryPage : LivePage
 
     private void OnWeekPicked(Choice week) => _history.PickWeek(week);
 
+    private async void OnPrivilegesTapped(object? sender, TappedEventArgs e)
+    {
+        var text = await DisplayPromptAsync(
+            "What does it unlock?", "For example: later bedtime, extra game night", "Save", maxLength: 200, initialValue: _history.Privileges);
+        if (text is not null)
+        {
+            await _history.SavePrivilegesAsync(text.Trim());
+        }
+    }
+
     private async void OnDayTapped(object? sender, TappedEventArgs e)
     {
         if (_history.IsParent && sender is Border { BindingContext: HistoryRow row })
