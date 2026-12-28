@@ -20,7 +20,7 @@ service firebase.storage {
 
     match /proofs/{kid}/{photo} {
       allow get: if role() == 'parent' || (role() == 'kid' && kid == email());
-      allow create: if role() == 'kid' && kid == email() && isSmallJpeg();
+      allow create: if role() == 'kid' && kid == email() && resource == null && isSmallJpeg();
     }
 
     match /examples/{photo} {
