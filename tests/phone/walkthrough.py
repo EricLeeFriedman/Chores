@@ -33,8 +33,10 @@ def texts_on_screen() -> list[str]:
 
 
 def find(text: str, enabled: bool = False):
-    """The middle of the first thing on screen whose text or description contains `text`, or None."""
-    for node in nodes():
+    """The middle of the first thing on screen whose text or description contains `text`, or None.
+
+    Something with exactly that text comes first."""
+    for node in sorted(nodes(), key=lambda node: node.get("text") != text):
         if (text in node.get("text", "") or text in node.get("content-desc", "")) and (not enabled or node.get("enabled") == "true"):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             return (left + right) // 2, (top + bottom) // 2
@@ -110,6 +112,8 @@ see("1-sign-in", "Maya", "Dad")
 tap("Stranger")
 see("1-stranger", "stranger@example.com isn't in the family yet")
 tap("Maya")
+see("2-kid-notifications", "send you notifications")
+tap("Allow")
 see("2-kid-today", "Not cleared yet", "1 of 4 approved", "Try again: One shoe is on the floor")
 tap("Practice musical instrument")
 see("3-kid-chore", "I did it")
