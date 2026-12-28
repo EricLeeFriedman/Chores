@@ -4,13 +4,15 @@ namespace Chores.App;
 
 public partial class App : Application
 {
-    private readonly StartPage _start;
+    private readonly IServiceProvider _services;
 
-    public App(StartPage start)
+    public App(IServiceProvider services)
     {
         InitializeComponent();
-        _start = start;
+        _services = services;
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) => new(new NavigationPage(_start));
+    // Pages use the styles in App.xaml, so they can only be created once those have loaded.
+    protected override Window CreateWindow(IActivationState? activationState) =>
+        new(new NavigationPage(_services.GetRequiredService<StartPage>()));
 }

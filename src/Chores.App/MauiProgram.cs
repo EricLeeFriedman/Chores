@@ -24,7 +24,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IUiThread, UiThread>();
         builder.Services.AddSingleton<IFamilyStore, SampleFamilyStore>();
         builder.Services.AddSingleton<IPhotoStore, SamplePhotoStore>();
-        builder.Services.AddSingleton<StartPage>();
+        builder.Services.AddTransient<StartPage>();
 
         return builder.Build();
     }
