@@ -167,7 +167,7 @@ public sealed partial class HistoryViewModel(
         var week = Score.OfWeek(_days, monday, today);
         var month = Score.OfUnlockWindow(_days, today);
 
-        Week = Describe(week);
+        Week = week.Total == 0 ? "" : Describe(week);
         WeekDetail = week.Total == 0 ? "Nothing has counted yet" : $"{week.Done} of {week.Total}{(_thisWeek.IsOn ? ", through yesterday" : "")}";
         Days =
         [

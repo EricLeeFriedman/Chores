@@ -159,7 +159,7 @@ public class ViewModelTests
         AddPast(daysAgo: 1, done: 1, missed: 1);
         _store.IsOffline = true;
         var history = ShowHistory(Dad);
-        Assert.Equal(("–", "Nothing has counted yet"), (history.Week, history.MonthDetail));
+        Assert.Equal(("", "Nothing has counted yet"), (history.Week, history.WeekDetail));
 
         history.PickKid(history.KidChoices.Single(k => k.Text == "Maya"));
         _ui.Run();
