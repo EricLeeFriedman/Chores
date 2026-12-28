@@ -76,7 +76,11 @@ public sealed class Account
     public Task SignInToTestAsync(string name) =>
         SignInAsync($$"""{"sub":"{{name}}","email":"{{name}}@example.com","email_verified":true}""");
 
-    public Task SignOutAsync() => Task.Run(Cloud.Auth.SignOut);
+    public async Task SignOutAsync()
+    {
+        await Phone.ForgetAsync();
+        await Task.Run(Cloud.Auth.SignOut);
+    }
 
     private static Task SignInAsync(string idToken) =>
         Task.Run(() => Cloud.Auth.SignInWithCredential(GoogleAuthProvider.GetCredential(idToken, null)).AsAsync());

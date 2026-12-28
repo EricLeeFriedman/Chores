@@ -26,6 +26,7 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
     <PackageReference Include="Xamarin.Firebase.Auth" Version="125.0.0" />
     <PackageReference Include="Xamarin.Firebase.Firestore" Version="126.0.2.5" />
+    <PackageReference Include="Xamarin.Firebase.Messaging" Version="126.0.2" />
     <PackageReference Include="Xamarin.Firebase.Storage" Version="123.0.0.1" />
   </ItemGroup>
 
