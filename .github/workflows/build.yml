@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: microsoft
-          java-version: 21
+          java-version: 25
 
       - run: npm install
       - run: npm install --prefix functions
