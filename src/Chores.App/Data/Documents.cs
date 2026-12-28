@@ -18,6 +18,29 @@ internal static class Documents
     public static Person ToPerson(this DocumentSnapshot person) =>
         new(person.Id, person.GetString("name")!, person.GetString("role") == "parent" ? Role.Parent : Role.Kid);
 
+    public static Chore ToChore(this DocumentSnapshot chore) => new()
+    {
+        Id = chore.Id,
+        KidId = chore.GetString("kidId")!,
+        Name = chore.GetString("name")!,
+        Days = (Weekdays)(long)chore.GetLong("days")!,
+        OnlyOn = chore.GetString("onlyOn") is { } date ? ToDate(date) : null,
+        NeedsPhoto = (bool)chore.GetBoolean("needsPhoto")!,
+        Deadline = ToDeadline(chore),
+        Paused = (bool)chore.GetBoolean("paused")!,
+    };
+
+    public static Dictionary<string, Java.Lang.Object> ToFields(Chore chore) => new()
+    {
+        ["kidId"] = chore.KidId!,
+        ["name"] = chore.Name!,
+        ["days"] = (int)chore.Days,
+        ["onlyOn"] = (chore.OnlyOn is { } date ? ToText(date) : null)!,
+        ["needsPhoto"] = chore.NeedsPhoto,
+        ["deadline"] = chore.Deadline?.ToString(TimeFormat, CultureInfo.InvariantCulture)!,
+        ["paused"] = chore.Paused,
+    };
+
     /// <summary>Groups items into days, with what is due first at the top.</summary>
     public static IReadOnlyList<KidDay> ToDays(IEnumerable<DocumentSnapshot> items, TimeZoneInfo zone) =>
     [
@@ -27,7 +50,7 @@ internal static class Documents
            select new KidDay
            {
                KidId = day.Key.KidId,
-               Date = DateOnly.ParseExact(day.Key.Date, DateFormat, CultureInfo.InvariantCulture),
+               Date = ToDate(day.Key.Date),
                Excused = day.All(i => (bool)i.GetBoolean("excused")!),
                Items = [.. day.Select(i => ToItem(i, zone)).OrderBy(i => i.Deadline ?? TimeOnly.MaxValue).ThenBy(i => i.Name)],
            },
@@ -63,9 +86,7 @@ internal static class Documents
         ChoreId = item.GetString("choreId")!,
         Name = item.GetString("name")!,
         NeedsPhoto = (bool)item.GetBoolean("needsPhoto")!,
-        Deadline = item.GetString("deadline") is { } deadline
-            ? TimeOnly.ParseExact(deadline, TimeFormat, CultureInfo.InvariantCulture)
-            : null,
+        Deadline = ToDeadline(item),
         Status = Enum.Parse<ItemStatus>(item.GetString("status")!, ignoreCase: true),
         SentAt = ToTime(item, "sentAt", zone),
         PhotoId = item.GetString("photoId"),
@@ -73,6 +94,11 @@ internal static class Documents
         DecidedBy = item.GetString("decidedBy"),
         Note = item.GetString("note"),
     };
+
+    private static DateOnly ToDate(string date) => DateOnly.ParseExact(date, DateFormat, CultureInfo.InvariantCulture);
+
+    private static TimeOnly? ToDeadline(DocumentSnapshot document) =>
+        document.GetString("deadline") is { } time ? TimeOnly.ParseExact(time, TimeFormat, CultureInfo.InvariantCulture) : null;
 
     // Until the server has set a time, Firestore estimates it.
     private static DateTimeOffset? ToTime(DocumentSnapshot item, string field, TimeZoneInfo zone) =>

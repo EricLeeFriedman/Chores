@@ -4,7 +4,8 @@ A private Android app for one family. Each kid has a daily list of things to fin
 approves each one, and the kid is **cleared** once everything is approved.
 
 People sign in with Google, and their data is shared through Firebase. Photos are taken live in the
-app, with no way to pick one from the gallery. Notifications don't reach the app yet.
+app, with no way to pick one from the gallery. Parents
+set up the chores in the app. Notifications don't reach the app yet.
 
 ## Rules for the code
 

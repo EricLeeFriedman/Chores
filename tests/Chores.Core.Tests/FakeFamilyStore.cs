@@ -15,11 +15,12 @@ internal sealed class FakeFamilyStore : IFamilyStore
 
     private readonly Dictionary<(string KidId, DateOnly Date), KidDay> _days = [];
     private readonly List<Action> _watches = [];
+    private readonly List<Chore> _chores;
 
     /// <summary>Maya starts with one chore in each state, and Josie with one waiting.</summary>
     public FakeFamilyStore(DateTimeOffset now)
     {
-        Chore[] chores =
+        List<Chore> chores = _chores =
         [
             new() { Id = "maya-lunch", KidId = "maya", Name = "Unpack lunch", Days = Weekdays.EveryDay },
             new() { Id = "maya-shoes", KidId = "maya", Name = "Put shoes on the shoe rack", Days = Weekdays.EveryDay, NeedsPhoto = true },
@@ -47,6 +48,26 @@ internal sealed class FakeFamilyStore : IFamilyStore
     public Task SaveAsync(KidDay before, KidDay after)
     {
         Put(after);
+        return ReportAsync();
+    }
+
+    public IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed) => Watch(() => changed([.. _chores]));
+
+    public Task SaveAsync(Chore chore)
+    {
+        _chores.RemoveAll(c => c.Id == chore.Id);
+        _chores.Add(chore);
+        return ReportAsync();
+    }
+
+    public Task RemoveChoreAsync(string choreId)
+    {
+        _chores.RemoveAll(c => c.Id == choreId);
+        return ReportAsync();
+    }
+
+    private Task ReportAsync()
+    {
         foreach (var report in _watches.ToList())
         {
             report();

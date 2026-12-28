@@ -1,4 +1,5 @@
 using Android.Gms.Extensions;
+using Android.Runtime;
 using Chores.Core.Data;
 using Chores.Core.Model;
 using Firebase.Firestore;
@@ -35,6 +36,19 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
             },
             _background,
             items => changed(Documents.ToDays(items, clock.LocalTimeZone)));
+
+    public IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed) =>
+        new Watch(
+            () => Cloud.Firestore.Collection("chores"),
+            _background,
+            chores => changed([.. chores.Select(c => c.ToChore())]));
+
+    public Task SaveAsync(Chore chore) => Task.Run(() =>
+        LogFailure(Cloud.Firestore.Collection("chores").Document(chore.Id)
+            .Set(new JavaDictionary<string, Java.Lang.Object>(Documents.ToFields(chore)))));
+
+    public Task RemoveChoreAsync(string choreId) => Task.Run(() =>
+        LogFailure(Cloud.Firestore.Collection("chores").Document(choreId).Delete()));
 
     public Task SaveAsync(KidDay before, KidDay after) => Task.Run(() =>
     {
