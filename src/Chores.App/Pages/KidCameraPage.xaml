@@ -13,7 +13,7 @@
         <Image x:Name="Photo" Grid.Row="1" IsVisible="False" Aspect="AspectFit" BackgroundColor="{StaticResource Ink}" SemanticProperties.Description="Your photo" />
         <Button x:Name="Snap" Grid.Row="2" Text="Snap" IsEnabled="False" Margin="20,20,20,28" Clicked="OnSnap" Style="{StaticResource PrimaryButton}" />
         <Grid x:Name="Check" Grid.Row="2" IsVisible="False" ColumnDefinitions="*,2*" ColumnSpacing="10" Margin="20,20,20,28">
-            <Button Text="Retake" Clicked="OnRetake" Style="{StaticResource SecondaryButton}" />
+            <Button x:Name="Retake" Text="Retake" Clicked="OnRetake" Style="{StaticResource SecondaryButton}" />
             <Button x:Name="Send" Grid.Column="1" Text="Send" Clicked="OnSend" Style="{StaticResource PrimaryButton}" />
         </Grid>
     </Grid>

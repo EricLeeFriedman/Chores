@@ -18,9 +18,13 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
     /// <summary>Photos are kept this long, so nothing older can still be reviewed.</summary>
     private const int ReviewDays = 14;
 
-    private readonly Dictionary<(string KidId, DateOnly Date), KidDay> _days = [];
-    private IReadOnlyList<Person> _kids = [];
+    // Null until first reported, so nobody looks cleared just because their day hasn't loaded.
+    private IReadOnlyList<Person>? _kids;
+    private IReadOnlyList<KidDay>? _days;
     private Person? _parent;
+    private IDisposable? _peopleWatch;
+    private IDisposable? _daysWatch;
+    private int _showing;
 
     [ObservableProperty]
     public partial string Title { get; private set; } = "";
@@ -35,28 +39,33 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
     public bool HasWaiting => Waiting.Count > 0;
 
     /// <summary>Call each time the screen appears, so a new day shows new cards.</summary>
-    public async Task ShowAsync(Person parent)
+    public void Show(Person parent)
     {
+        Hide();
         _parent = parent;
-        store.DayChanged -= OnDayChanged;
-        store.DayChanged += OnDayChanged;
 
         var today = Today;
-        var people = await store.GetPeopleAsync();
-        var kids = people.Where(p => p.Role == Role.Kid).ToList();
-        var days = await Task.WhenAll(kids.Select(k => store.GetDaysAsync(k.Id, today.AddDays(-ReviewDays), today)));
+        var showing = _showing;
+        _peopleWatch = store.WatchPeople(people => Update(() => _kids = [.. people.Where(p => p.Role == Role.Kid).OrderBy(p => p.Name)]));
+        _daysWatch = store.WatchDays(null, today.AddDays(-ReviewDays), today, days => Update(() => _days = days));
 
-        _kids = kids;
-        _days.Clear();
-        foreach (var day in days.SelectMany(d => d))
+        void Update(Action update) => ui.Post(() =>
         {
-            _days[(day.KidId, day.Date)] = day;
-        }
-
-        Refresh();
+            // Skip anything still queued from before the screen was hidden.
+            if (showing == _showing)
+            {
+                update();
+                Refresh();
+            }
+        });
     }
 
-    public void Hide() => store.DayChanged -= OnDayChanged;
+    public void Hide()
+    {
+        _showing++;
+        _peopleWatch?.Dispose();
+        _daysWatch?.Dispose();
+    }
 
     [RelayCommand]
     private Task ApproveAsync(WaitingRow row) =>
@@ -67,36 +76,34 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
 
     /// <summary>The photo sent with a chore, or null if there is none or it has been deleted.</summary>
     public Task<byte[]?> FindPhotoAsync(WaitingRow row) =>
-        row.PhotoId is { } id ? photos.FindAsync(id) : Task.FromResult<byte[]?>(null);
+        row.PhotoId is { } id ? photos.FindAsync(row.KidId, id) : Task.FromResult<byte[]?>(null);
 
     private async Task DecideAsync(WaitingRow row, Func<KidDay, string, DateTimeOffset, KidDay> decide)
     {
-        if (_parent is { } parent)
+        if (_parent is { } parent && Find(row.KidId, row.Date) is { } day)
         {
-            var now = clock.GetLocalNow();
-            Apply(await store.UpdateDayAsync(row.KidId, row.Date, d => decide(d, parent.Id, now)));
+            await store.SaveAsync(day, decide(day, parent.Id, clock.GetLocalNow()));
         }
     }
 
     private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
-    private void OnDayChanged(KidDay day) => ui.Post(() => Apply(day));
-
-    private void Apply(KidDay day)
-    {
-        _days[(day.KidId, day.Date)] = day;
-        Refresh();
-    }
+    private KidDay? Find(string kidId, DateOnly date) => _days?.FirstOrDefault(d => d.KidId == kidId && d.Date == date);
 
     private void Refresh()
     {
+        if (_kids is null || _days is null)
+        {
+            return;
+        }
+
         var today = Today;
         var names = _kids.ToDictionary(k => k.Id, k => k.Name);
 
         Title = today.ToString("dddd", CultureInfo.InvariantCulture);
         Waiting =
         [
-            .. from day in _days.Values
+            .. from day in _days
                where names.ContainsKey(day.KidId)
                from item in day.Items
                where item.Status == ItemStatus.Waiting
@@ -106,8 +113,7 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
         Kids =
         [
             .. from kid in _kids
-               where _days.ContainsKey((kid.Id, today))
-               select ToCard(kid, _days[(kid.Id, today)]),
+               select ToCard(kid, Find(kid.Id, today) ?? new KidDay { KidId = kid.Id, Date = today }),
         ];
     }
 

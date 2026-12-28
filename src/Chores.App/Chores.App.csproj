@@ -23,6 +23,26 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Maui.Camera" Version="9.0.0" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <PackageReference Include="Xamarin.Firebase.Auth" Version="125.0.0" />
+    <PackageReference Include="Xamarin.Firebase.Firestore" Version="126.0.2.5" />
+    <PackageReference Include="Xamarin.Firebase.Storage" Version="123.0.0.1" />
+  </ItemGroup>
+
+  <!-- MAUI brings older versions of these than Firebase's other packages work with. -->
+  <ItemGroup>
+    <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
+    <PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="2.0.3" />
+  </ItemGroup>
+
+  <!-- Without the real google-services.json, the app connects to the Firebase emulators. -->
+  <PropertyGroup>
+    <GoogleServicesFile>google-services.json</GoogleServicesFile>
+    <GoogleServicesFile Condition="!Exists('google-services.json')">..\..\tests\phone\google-services.json</GoogleServicesFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GoogleServicesJson Include="$(GoogleServicesFile)" />
   </ItemGroup>
 
   <ItemGroup>

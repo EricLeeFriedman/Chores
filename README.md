@@ -3,9 +3,8 @@
 A private Android app for one family. Each kid has a daily list of things to finish, a parent
 approves each one, and the kid is **cleared** once everything is approved.
 
-The app currently runs on a made-up family held in memory. Photos are taken live
-in the app, with no way to pick one from the gallery. Sign-in, shared data and notifications are
-not connected yet.
+People sign in with Google, and their data is shared through Firebase. Photos are taken live in the
+app, with no way to pick one from the gallery. Notifications don't reach the app yet.
 
 ## Rules for the code
 
@@ -35,6 +34,17 @@ dotnet test --project tests/Chores.Core.Tests
 dotnet build src/Chores.App -t:Run
 ```
 
+The app then connects to Firebase's emulators, which hold a made-up family. Start them first, in
+`backend`, after `npm install` there and in `functions`:
+
+```
+npm run emulators
+npm run seed
+```
+
+To connect to the real family instead, put `google-services.json` in `src/Chores.App`.
+
 Every pull request runs the tests, builds the app and walks through it on an emulator. Every merge
-to `main` then publishes a signed install file under **Releases**. Signing needs two repository
-secrets: `ANDROID_KEYSTORE` (the key file, base64) and `ANDROID_KEYSTORE_PASSWORD`.
+to `main` then publishes a signed install file under **Releases**. That needs three repository
+secrets: `ANDROID_KEYSTORE` (the key file, base64), `ANDROID_KEYSTORE_PASSWORD` and
+`GOOGLE_SERVICES_JSON` (the contents of `google-services.json`).

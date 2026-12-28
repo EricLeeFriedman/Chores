@@ -10,6 +10,8 @@ public sealed partial class KidTodayViewModel(IFamilyStore store, IPhotoStore ph
 {
     private Person? _kid;
     private KidDay? _day;
+    private IDisposable? _watch;
+    private int _showing;
 
     [ObservableProperty]
     public partial string Greeting { get; private set; } = "";
@@ -27,38 +29,38 @@ public sealed partial class KidTodayViewModel(IFamilyStore store, IPhotoStore ph
     public partial IReadOnlyList<ChoreRow> Chores { get; private set; } = [];
 
     /// <summary>Call each time the screen appears, so a new day shows a new list.</summary>
-    public async Task ShowAsync(Person kid)
+    public void Show(Person kid)
     {
+        Hide();
         _kid = kid;
-        store.DayChanged -= OnDayChanged;
-        store.DayChanged += OnDayChanged;
 
-        var today = Today;
-        var days = await store.GetDaysAsync(kid.Id, today, today);
-        Show(days[0]);
+        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        var showing = _showing;
+        _watch = store.WatchDays(kid.Id, today, today, days => ui.Post(() =>
+        {
+            // Skip anything still queued from before the screen was hidden.
+            if (showing == _showing)
+            {
+                Show(days.FirstOrDefault() ?? new KidDay { KidId = kid.Id, Date = today });
+            }
+        }));
     }
 
-    public void Hide() => store.DayChanged -= OnDayChanged;
+    public void Hide()
+    {
+        _showing++;
+        _watch?.Dispose();
+    }
 
-    /// <summary>Tells the parents a chore is done, with the photo if it needs one.</summary>
+    /// <summary>Tells the parents a chore is done. With a photo, this needs a connection and throws without one.</summary>
     public async Task SendAsync(string choreId, byte[]? jpeg = null)
     {
         if (_day is { } day)
         {
-            var photoId = jpeg is null ? null : await photos.SaveAsync(jpeg);
-            Show(await store.UpdateDayAsync(day.KidId, day.Date, d => d.Send(choreId, clock.GetLocalNow(), photoId)));
+            var photoId = jpeg is null ? null : await photos.SaveAsync(day.KidId, jpeg);
+            await store.SaveAsync(day, day.Send(choreId, clock.GetLocalNow(), photoId));
         }
     }
-
-    private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
-
-    private void OnDayChanged(KidDay day) => ui.Post(() =>
-    {
-        if (day.KidId == _kid?.Id && day.Date == Today)
-        {
-            Show(day);
-        }
-    });
 
     private void Show(KidDay day)
     {

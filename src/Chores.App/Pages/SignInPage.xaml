@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.SignInPage">
+    <Grid RowDefinitions="*,Auto" Padding="20,48,20,26" RowSpacing="16">
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Chores" Style="{StaticResource PageTitle}" />
+            <Label x:Name="Message" />
+            <ActivityIndicator x:Name="Busy" IsRunning="True" Color="{StaticResource Blue}" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+        <Button x:Name="GoogleSignIn" Grid.Row="1" Text="Sign in with Google" IsVisible="False" Clicked="OnGoogleSignIn" Style="{StaticResource PrimaryButton}" />
+        <VerticalStackLayout x:Name="TestSignIn" Grid.Row="1" IsVisible="False" Spacing="10">
+            <Button Text="Maya" Clicked="OnTestSignIn" Style="{StaticResource PrimaryButton}" />
+            <Button Text="Dad" Clicked="OnTestSignIn" Style="{StaticResource PrimaryButton}" />
+            <Button Text="Stranger" Clicked="OnTestSignIn" Style="{StaticResource SecondaryButton}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

@@ -11,6 +11,9 @@
 *.sln.docstates
 *.env
 
+# Connects the app to the real family. Kept in the GOOGLE_SERVICES_JSON secret.
+/src/Chores.App/google-services.json
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

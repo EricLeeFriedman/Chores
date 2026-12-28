@@ -1,30 +1,33 @@
+using Chores.App.Data;
 using Chores.Core.Model;
 using Chores.Core.ViewModels;
 
 namespace Chores.App.Pages;
 
-public partial class ParentHomePage : ContentPage
+public partial class ParentHomePage : LivePage
 {
     private readonly Person _parent;
     private readonly ParentHomeViewModel _home;
+    private readonly Account _account;
+    private readonly Screens _screens;
 
-    public ParentHomePage(Person parent, ParentHomeViewModel home)
+    public ParentHomePage(Person parent, ParentHomeViewModel home, Account account, Screens screens)
     {
         InitializeComponent();
         _parent = parent;
         BindingContext = _home = home;
+        _account = account;
+        _screens = screens;
     }
 
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        await _home.ShowAsync(_parent);
-    }
+    protected override void Start() => _home.Show(_parent);
 
-    protected override void OnDisappearing()
+    protected override void Stop() => _home.Hide();
+
+    private async void OnSignOut(object? sender, EventArgs e)
     {
-        base.OnDisappearing();
-        _home.Hide();
+        await _account.SignOutAsync();
+        _screens.ShowSignIn();
     }
 
     private async void OnReview(object? sender, EventArgs e)

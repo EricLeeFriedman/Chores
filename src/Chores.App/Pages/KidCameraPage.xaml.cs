@@ -81,7 +81,19 @@ public partial class KidCameraPage : ContentPage
     private async void OnSend(object? sender, EventArgs e)
     {
         Send.IsEnabled = false;
-        await _today.SendAsync(_chore.ChoreId, _jpeg);
+        Retake.IsEnabled = false;
+        Heading.Text = "Sending…";
+        try
+        {
+            await _today.SendAsync(_chore.ChoreId, _jpeg);
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("It didn't send", "Check your connection and try again.", "OK");
+            Heading.Text = "Does it look right?";
+            Send.IsEnabled = Retake.IsEnabled = true;
+            return;
+        }
 
         // Skip the chore's own page on the way back to today's list.
         Navigation.RemovePage(Navigation.NavigationStack[^2]);
