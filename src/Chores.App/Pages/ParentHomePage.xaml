@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:model="clr-namespace:Chores.Core.Model;assembly=Chores.Core"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.ParentHomePage"
+             x:DataType="vm:ParentHomeViewModel">
+    <ScrollView>
+        <VerticalStackLayout Padding="18,40,18,24" Spacing="12">
+            <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+
+            <Label Text="Waiting for you" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasWaiting}" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Waiting}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WaitingRow">
+                        <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource Yellow}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" TextColor="{StaticResource Ink}" />
+                                    <Label Text="{Binding ChoreName}" Style="{StaticResource RowTitle}" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Review" Clicked="OnReview" Style="{StaticResource SecondaryButton}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Today" Style="{StaticResource SectionTitle}" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Kids}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:KidCard">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                                <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                <Label Grid.Column="1" Text="{Binding Status}" FontFamily="BodySemiBold" TextColor="{StaticResource Muted}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsCleared}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Green}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detail}" Style="{StaticResource RowDetail}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

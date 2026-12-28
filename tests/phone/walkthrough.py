@@ -1,0 +1,132 @@
+"""Walks through the installed app on a connected phone or emulator, as a kid and then a parent.
+
+Fails if a screen doesn't show what it should. Saves a screenshot of every screen.
+Usage: python3 walkthrough.py <apk> <screenshot folder>
+"""
+
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+APP = "com.jooballin.chores"
+TIMEOUT_SECONDS = 60
+
+
+def adb(*args: str) -> bytes:
+    return subprocess.run(["adb", *args], check=True, stdout=subprocess.PIPE).stdout
+
+
+def nodes():
+    dump = adb("exec-out", "uiautomator", "dump", "/dev/tty").decode(errors="replace")
+    start, end = dump.find("<?xml"), dump.rfind("</hierarchy>")
+    if start < 0 or end < 0:
+        return []
+    return list(ET.fromstring(dump[start : end + len("</hierarchy>")]).iter("node"))
+
+
+def texts_on_screen() -> list[str]:
+    return [node.get("text") for node in nodes() if node.get("text")]
+
+
+def find(text: str, enabled: bool = False):
+    """The middle of the first thing on screen whose text or description contains `text`, or None."""
+    for node in nodes():
+        if (text in node.get("text", "") or text in node.get("content-desc", "")) and (not enabled or node.get("enabled") == "true"):
+            left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            return (left + right) // 2, (top + bottom) // 2
+    return None
+
+
+def wait_for(text: str, enabled: bool = False):
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        if spot := find(text, enabled):
+            return spot
+        time.sleep(0.5)
+    screenshot("failed")
+    print("On screen:", texts_on_screen())
+    print(adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity|topResumed'; true").decode())
+    print(adb("logcat", "-d", "-b", "crash").decode(errors="replace"))
+    log = adb("logcat", "-d").decode(errors="replace").splitlines()
+    print("\n".join(line for line in log if re.search(r"chores|DOTNET|AndroidRuntime: [^>]*(Exception|Error)", line, re.I)))
+    sys.exit(f"Never saw: {text}")
+
+
+def tap(text: str) -> None:
+    # Screens slide and the keyboard pushes things up, so wait until it stops moving.
+    before, spot = None, wait_for(text, enabled=True)
+    while spot != before:
+        before, spot = spot, wait_for(text, enabled=True)
+    x, y = spot
+    adb("shell", "input", "tap", str(x), str(y))
+
+
+def type_into(text: str, value: str) -> None:
+    tap(text)
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    while b"mInputShown=true" not in adb("shell", "dumpsys", "input_method"):
+        if time.monotonic() > deadline:
+            sys.exit("The keyboard never opened")
+        time.sleep(0.5)
+    adb("shell", "input", "text", value.replace(" ", "%s"))
+
+
+def screenshot(name: str) -> None:
+    (shots / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def see(name: str, *texts: str) -> None:
+    for text in texts:
+        wait_for(text)
+    screenshot(name)
+    print(f"ok: {name}")
+
+
+apk, shots = sys.argv[1], Path(sys.argv[2])
+shots.mkdir(parents=True, exist_ok=True)
+
+# A new emulator is so busy that its home screen can stop responding, and Android's message about it
+# covers the app. If the app itself stops, its screens never show and the walkthrough still fails.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+
+adb("install", "-r", apk)
+activity = adb("shell", "cmd", "package", "resolve-activity", "--brief", APP).decode().split()[-1]
+print(adb("shell", "am", "start", "-W", "-n", activity).decode())
+
+see("1-start", "made-up family", "Maya", "Dad")
+tap("Maya")
+see("2-kid-today", "Not cleared yet", "1 of 4 approved", "Try again: One shoe is on the floor")
+tap("Practice musical instrument")
+see("3-kid-chore", "I did it")
+tap("I did it")
+see("4-kid-sent", "Waiting for approval")
+tap("Put shoes on the shoe rack")
+tap("Take a photo")
+tap("While using the app")
+see("5-kid-camera", "Snap")
+tap("Snap")
+see("6-kid-photo", "Does it look right?", "Retake")
+tap("Send")
+see("7-kid-photo-sent", "1 of 4 approved")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("Dad")
+see("8-parent-home", "Waiting for you", "Josie,", "Maya,", "1 approved, 2 waiting, 1 to do")
+tap("Review")
+see("9-parent-review", "What needs fixing?", "Send back")
+tap("Approve")
+see("10-parent-approved", "Waiting for you", "1 approved, 1 to do")
+tap("Review")
+tap("Approve")
+wait_for("2 approved, 1 waiting, 1 to do")
+tap("Review")
+see("11-parent-photo", "Put shoes on the shoe rack", "The photo that was sent")
+type_into("Write a note", "Shoes are missing")
+see("12-parent-typing", "Shoes are missing")
+tap("Send back")
+see("13-parent-sent-back", "2 approved, 2 to do")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("Maya")
+see("14-kid-sent-back", "2 of 4 approved", "Try again: Shoes are missing")

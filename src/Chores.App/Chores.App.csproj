@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>Chores.App</RootNamespace>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+
+    <ApplicationTitle>Chores</ApplicationTitle>
+    <ApplicationId>com.jooballin.chores</ApplicationId>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#2346D6" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2346D6" BaseSize="128,128" />
+    <MauiFont Include="Resources\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Maui.Camera" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Chores.Core\Chores.Core.csproj" />
+  </ItemGroup>
+
+</Project>

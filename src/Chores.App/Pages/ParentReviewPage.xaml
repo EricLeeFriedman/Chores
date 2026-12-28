@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:model="clr-namespace:Chores.Core.Model;assembly=Chores.Core"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.ParentReviewPage"
+             x:DataType="vm:WaitingRow">
+    <Grid SafeAreaEdges="All" RowDefinitions="*,Auto" Padding="20,40,20,26" RowSpacing="16">
+        <ScrollView>
+            <VerticalStackLayout Spacing="14">
+                <Label Text="{Binding ChoreName}" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding Detail}" />
+                <Image x:Name="Photo" IsVisible="False" Aspect="AspectFit" HeightRequest="420" SemanticProperties.Description="The photo that was sent" />
+                <Label Text="What needs fixing?" Style="{StaticResource SectionTitle}" />
+                <Editor x:Name="Note" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges"
+                        FontFamily="Body" TextColor="{StaticResource Ink}" TextChanged="OnNoteChanged" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button x:Name="SendBack" Text="Send back" IsEnabled="False" Clicked="OnSendBack" Style="{StaticResource SecondaryButton}" />
+            <Button x:Name="Approve" Grid.Column="1" Text="Approve" Clicked="OnApprove" Style="{StaticResource PrimaryButton}" />
+        </Grid>
+    </Grid>
+</ContentPage>
