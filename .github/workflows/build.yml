@@ -107,6 +107,19 @@ jobs:
           name: screenshots
           path: screenshots
 
+      - name: TEMPORARY print small screenshots
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'P'
+          import base64, io, pathlib
+          from PIL import Image
+          for f in sorted(pathlib.Path('screenshots').glob('*.png')):
+              if f.stem[:2] in ('11', '12', '13', '14', 'fa'):
+                  i = Image.open(f).convert('RGB'); i.thumbnail((450, 1000)); b = io.BytesIO(); i.save(b, 'JPEG', quality=70)
+                  print('SHOT', f.stem, base64.b64encode(b.getvalue()).decode())
+          P
+
   # Publishes the install file, signed with the family's own key so it can update an installed app.
   release:
     if: github.ref == 'refs/heads/main'

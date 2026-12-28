@@ -56,8 +56,22 @@ def wait_for(text: str, enabled: bool = False):
 
 
 def tap(text: str) -> None:
-    x, y = wait_for(text, enabled=True)
+    # Screens slide and the keyboard pushes things up, so wait until it stops moving.
+    before, spot = None, wait_for(text, enabled=True)
+    while spot != before:
+        before, spot = spot, wait_for(text, enabled=True)
+    x, y = spot
     adb("shell", "input", "tap", str(x), str(y))
+
+
+def type_into(text: str, value: str) -> None:
+    tap(text)
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    while b"mInputShown=true" not in adb("shell", "dumpsys", "input_method"):
+        if time.monotonic() > deadline:
+            sys.exit("The keyboard never opened")
+        time.sleep(0.5)
+    adb("shell", "input", "text", value.replace(" ", "%s"))
 
 
 def screenshot(name: str) -> None:
@@ -109,8 +123,7 @@ tap("Approve")
 wait_for("2 approved, 1 waiting, 1 to do")
 tap("Review")
 see("11-parent-photo", "Put shoes on the shoe rack", "The photo that was sent")
-tap("Write a note")
-adb("shell", "input", "text", "Shoes%sare%smissing")
+type_into("Write a note", "Shoes are missing")
 see("12-parent-typing", "Shoes are missing")
 tap("Send back")
 see("13-parent-sent-back", "2 approved, 2 to do")
