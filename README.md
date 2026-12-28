@@ -22,6 +22,8 @@ not connected yet.
 |---|---|
 | `src/Chores.Core` | Chore schedules, approvals, scores and the logic behind each screen |
 | `src/Chores.App` | The screens and Android code |
+| `backend` | The Firebase side: who can see and change what, the daily list, notifications and photo cleanup |
+| `tests/phone` | Walks through the real app on an emulator |
 | `tests/Chores.Core.Tests` | Tests for `Chores.Core` |
 
 ## Build and test

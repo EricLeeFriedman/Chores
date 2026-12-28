@@ -1,4 +1,5 @@
 using Chores.Core.ViewModels;
+using CommunityToolkit.Maui.Core;
 
 namespace Chores.App.Pages;
 
@@ -8,6 +9,7 @@ namespace Chores.App.Pages;
 /// </summary>
 public partial class KidCameraPage : ContentPage
 {
+    private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan SnapTimeout = TimeSpan.FromSeconds(10);
 
     private readonly ChoreRow _chore;
@@ -19,6 +21,31 @@ public partial class KidCameraPage : ContentPage
         InitializeComponent();
         BindingContext = _chore = chore;
         _today = today;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        try
+        {
+            // The photo is of a chore, so always start with the camera on the back of the phone.
+            using var timeout = new CancellationTokenSource(StartTimeout);
+            var cameras = await Camera.GetAvailableCameras(timeout.Token);
+            Camera.SelectedCamera = cameras.FirstOrDefault(c => c.Position == CameraPosition.Rear) ?? cameras[0];
+            await Camera.StartCameraPreview(timeout.Token);
+            Snap.IsEnabled = true;
+        }
+        catch (Exception)
+        {
+            // Another app may be using the camera, or the phone may not have one that works.
+            await DisplayAlertAsync("The camera didn't start", "Go back and try again.", "OK");
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        Camera.StopCameraPreview();
     }
 
     private async void OnSnap(object? sender, EventArgs e)

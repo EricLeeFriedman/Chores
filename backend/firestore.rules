@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// people/{email}    who is in the family: name, role ('kid' or 'parent')
+// chores/{id}       what a parent has set up for a kid
+// items/{id}        one chore on one day, created by the server
+// devices/{token}   the phones to send notifications to
+//
+// People are added in the Firebase console, so nobody can let themselves in.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function email() {
+      return request.auth.token.email;
+    }
+
+    function role() {
+      return request.auth != null && request.auth.token.email_verified
+        ? get(/databases/$(database)/documents/people/$(email())).data.role
+        : null;
+    }
+
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /people/{person} {
+      allow get: if role() == 'parent' || (role() == 'kid' && person == email());
+      allow list: if role() == 'parent';
+    }
+
+    match /chores/{chore} {
+      allow read, write: if role() == 'parent';
+    }
+
+    match /items/{item} {
+      allow read: if role() == 'parent' || (role() == 'kid' && resource.data.kidId == email());
+      allow update: if role() == 'parent' && parentMay();
+      allow update: if role() == 'kid' && resource.data.kidId == email() && kidMaySend();
+
+      // A kid can only send, once, on the day itself, with the photo if one is needed. The time
+      // comes from the server, so changing the phone's clock doesn't help.
+      function kidMaySend() {
+        let next = request.resource.data;
+        return changesOnly(['status', 'sentAt', 'photoId', 'decidedAt', 'decidedBy', 'note'])
+          && resource.data.status in ['toDo', 'sentBack']
+          && request.time < resource.data.closesAt
+          && next.status == 'waiting'
+          && next.sentAt == request.time
+          && (next.photoId is string || (next.photoId == null && !resource.data.needsPhoto))
+          && next.decidedAt == null
+          && next.decidedBy == null
+          && next.note == null;
+      }
+
+      // The first parent to decide settles it, because the chore is no longer waiting after that.
+      function parentMay() {
+        let next = request.resource.data;
+        return changesOnly(['excused'])
+          || (changesOnly(['status', 'decidedAt', 'decidedBy', 'note'])
+            && next.decidedAt == request.time
+            && next.decidedBy == email()
+            && ((next.status == 'approved' && resource.data.status != 'approved')
+              || (next.status == 'sentBack' && resource.data.status == 'waiting' && next.note is string)));
+      }
+    }
+
+    match /devices/{token} {
+      allow create, update: if role() != null && request.resource.data.keys().hasOnly(['personId', 'seenAt'])
+        && request.resource.data.personId == email();
+      allow delete: if role() != null && resource.data.personId == email();
+    }
+  }
+}

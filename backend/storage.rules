@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// proofs/{kid email}/{photo}   taken in the app by a kid, deleted by the server after 14 days
+// examples/{photo}             what done looks like, added by a parent
+service firebase.storage {
+  match /b/{bucket}/o {
+    function email() {
+      return request.auth.token.email;
+    }
+
+    function role() {
+      return request.auth != null && request.auth.token.email_verified
+        ? firestore.get(/databases/(default)/documents/people/$(email())).data.role
+        : null;
+    }
+
+    function isSmallJpeg() {
+      return request.resource.contentType == 'image/jpeg' && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /proofs/{kid}/{photo} {
+      allow get: if role() == 'parent' || (role() == 'kid' && kid == email());
+      allow create: if role() == 'kid' && kid == email() && isSmallJpeg();
+    }
+
+    match /examples/{photo} {
+      allow get: if role() != null;
+      allow create: if role() == 'parent' && isSmallJpeg();
+      allow delete: if role() == 'parent';
+    }
+  }
+}

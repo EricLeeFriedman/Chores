@@ -11,7 +11,7 @@
             <VerticalStackLayout Spacing="12">
                 <Label Text="{Binding Greeting}" FontFamily="BodySemiBold" TextColor="White" />
                 <Label Text="{Binding Status}" FontFamily="Heading" FontSize="40" TextColor="White" SemanticProperties.HeadingLevel="Level1" />
-                <ProgressBar Progress="{Binding ProgressFraction}" ProgressColor="#5BE0AE" BackgroundColor="#4DFFFFFF" HeightRequest="12" />
+                <ProgressBar Progress="{Binding ProgressFraction}" ProgressColor="#5BE0AE" />
                 <Label Text="{Binding Progress}" TextColor="White" />
             </VerticalStackLayout>
         </Border>
@@ -44,6 +44,13 @@
                                             <Setter Property="Stroke" Value="{StaticResource Red}" />
                                         </DataTrigger>
                                     </Border.Triggers>
+                                    <Label Text="{Binding Symbol}" FontFamily="BodyBold" FontSize="15" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.Waiting}">
+                                                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
                                 </Border>
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />

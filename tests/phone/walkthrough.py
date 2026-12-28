@@ -31,19 +31,19 @@ def texts_on_screen() -> list[str]:
     return [node.get("text") for node in nodes() if node.get("text")]
 
 
-def find(text: str):
+def find(text: str, enabled: bool = False):
     """The middle of the first thing on screen whose text contains `text`, or None."""
     for node in nodes():
-        if text in node.get("text", ""):
+        if text in node.get("text", "") and (not enabled or node.get("enabled") == "true"):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             return (left + right) // 2, (top + bottom) // 2
     return None
 
 
-def wait_for(text: str):
+def wait_for(text: str, enabled: bool = False):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     while time.monotonic() < deadline:
-        if spot := find(text):
+        if spot := find(text, enabled):
             return spot
         time.sleep(0.5)
     screenshot("failed")
@@ -56,7 +56,7 @@ def wait_for(text: str):
 
 
 def tap(text: str) -> None:
-    x, y = wait_for(text)
+    x, y = wait_for(text, enabled=True)
     adb("shell", "input", "tap", str(x), str(y))
 
 
