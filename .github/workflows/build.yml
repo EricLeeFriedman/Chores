@@ -125,18 +125,6 @@ jobs:
           name: screenshots
           path: screenshots
 
-      - name: TEMPORARY print small screenshots
-        if: always()
-        run: |
-          pip install -q pillow
-          python3 - <<'P'
-          import base64, io, pathlib
-          from PIL import Image
-          for f in sorted(pathlib.Path('screenshots').glob('*.png')):
-              i = Image.open(f).convert('RGB'); i.thumbnail((400, 900)); b = io.BytesIO(); i.save(b, 'JPEG', quality=60)
-              print('SHOT', f.stem, base64.b64encode(b.getvalue()).decode())
-          P
-
       - name: Show what Firebase's emulators logged
         if: failure()
         run: tail -n 100 backend/emulators.log backend/firestore-debug.log
