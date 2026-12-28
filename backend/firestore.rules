@@ -3,7 +3,7 @@ rules_version = '2';
 // people/{email}    who is in the family: name, role ('kid' or 'parent')
 // chores/{id}       what a parent has set up for a kid
 // items/{id}        one chore on one day, created by the server
-// devices/{token}   the phones to send notifications to
+// devices/{phone}   the phones to send notifications to
 //
 // People are added in the Firebase console, so nobody can let themselves in.
 service cloud.firestore {
@@ -63,7 +63,7 @@ service cloud.firestore {
       }
     }
 
-    match /devices/{token} {
+    match /devices/{phone} {
       allow create, update: if role() != null && request.resource.data.keys().hasOnly(['personId', 'seenAt'])
         && request.resource.data.personId == email();
       allow delete: if role() != null && resource.data.personId == email();

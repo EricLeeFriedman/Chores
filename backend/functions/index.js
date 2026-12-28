@@ -73,7 +73,7 @@ export const notify = onDocumentUpdated("items/{itemId}", async (event) => {
     }
 
     const result = await getMessaging().sendEachForMulticast({
-      tokens: phones.map((p) => p.id),
+      fids: phones.map((p) => p.id),
       notification: { title: message.title, body: message.body },
       data: { itemId: event.params.itemId },
       android: { priority: "high" },
@@ -82,7 +82,7 @@ export const notify = onDocumentUpdated("items/{itemId}", async (event) => {
     // Forget phones that no longer have the app.
     await Promise.all(
       result.responses.map((r, i) =>
-        r.error?.code === "messaging/registration-token-not-registered" ? phones[i].ref.delete() : null,
+        r.error?.code === "messaging/installation-id-not-registered" ? phones[i].ref.delete() : null,
       ),
     );
   }

@@ -2,6 +2,7 @@ using Android.App;
 using Android.Gms.Extensions;
 using Android.Runtime;
 using Firebase.Firestore;
+using Firebase.Installations;
 using Firebase.Messaging;
 using Application = Android.App.Application;
 using Log = Android.Util.Log;
@@ -18,7 +19,7 @@ internal static class Phone
 
     /// <summary>
     /// Asks to show notifications if needed, then registers the phone. Do this each time the app
-    /// opens, because Google sometimes changes a phone's token.
+    /// opens, because Firebase sometimes changes a phone's id.
     /// </summary>
     public static async void Register(string personId)
     {
@@ -33,6 +34,7 @@ internal static class Phone
 
                 if (!Cloud.IsTest)
                 {
+                    await FirebaseMessaging.Instance.Register().AsAsync();
                     await (await FindAsync()).Set(new JavaDictionary<string, Java.Lang.Object>
                     {
                         ["personId"] = personId!,
@@ -71,7 +73,7 @@ internal static class Phone
 
     private static async Task<DocumentReference> FindAsync()
     {
-        var token = await FirebaseMessaging.Instance.GetToken().AsAsync<Java.Lang.String>();
-        return Cloud.Firestore.Collection("devices").Document(token.ToString());
+        var id = await FirebaseInstallations.Instance.GetId().AsAsync<Java.Lang.String>();
+        return Cloud.Firestore.Collection("devices").Document(id.ToString());
     }
 }
