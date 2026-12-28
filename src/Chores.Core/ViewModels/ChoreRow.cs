@@ -33,5 +33,5 @@ public sealed record ChoreRow(string ChoreId, string Name, string Detail, ItemSt
 
     internal static string Clock(DateTimeOffset? time) => time is { } t ? Clock(TimeOnly.FromDateTime(t.DateTime)) : "";
 
-    private static string Clock(TimeOnly time) => time.ToString("h:mm tt", CultureInfo.InvariantCulture);
+    internal static string Clock(TimeOnly time) => time.ToString("h:mm tt", CultureInfo.InvariantCulture);
 }

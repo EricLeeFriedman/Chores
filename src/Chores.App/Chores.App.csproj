@@ -17,6 +17,7 @@
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#2346D6" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2346D6" BaseSize="128,128" />
+    <MauiImage Include="Resources\Images\*.svg" BaseSize="24,24" />
     <MauiFont Include="Resources\Fonts\*.ttf" />
   </ItemGroup>
 

@@ -19,9 +19,11 @@ public sealed class Screens(IServiceProvider services)
         var clock = services.GetRequiredService<TimeProvider>();
         var account = services.GetRequiredService<Data.Account>();
 
-        Show(new NavigationPage(person.Role == Role.Kid
-            ? new KidTodayPage(person, new(store, photos, ui, clock), account, this)
-            : new ParentHomePage(person, new(store, photos, ui, clock), account, this)));
+        Show(person.Role == Role.Kid
+            ? new NavigationPage(new KidTodayPage(person, new(store, photos, ui, clock), account, this))
+            : new ParentTabs(
+                new ParentHomePage(person, new(store, photos, ui, clock), account, this),
+                new ParentChoresPage(new(store, ui, clock))));
     }
 
     private static void Show(Page page) => Application.Current!.Windows[0].Page = page;

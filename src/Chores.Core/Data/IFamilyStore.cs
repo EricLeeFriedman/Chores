@@ -20,9 +20,21 @@ public interface IFamilyStore
     /// </summary>
     IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed);
 
+    /// <summary>Watches what parents have set up for every kid. Only parents may.</summary>
+    IDisposable WatchChores(Action<IReadOnlyList<Chore>> changed);
+
     /// <summary>
     /// Saves what differs between the two. It doesn't wait for a connection: watches show the
     /// change at once, and show it undone if someone else had already decided.
     /// </summary>
     Task SaveAsync(KidDay before, KidDay after);
+
+    /// <summary>
+    /// Adds a chore, or changes the one with its id. Today's list follows, unless the kid has
+    /// already sent it. Past days never change. Like the other changes, it doesn't wait for a connection.
+    /// </summary>
+    Task SaveAsync(Chore chore);
+
+    /// <summary>Removes a chore from today's list, unless the kid has already sent it, and from days to come.</summary>
+    Task RemoveChoreAsync(string choreId);
 }

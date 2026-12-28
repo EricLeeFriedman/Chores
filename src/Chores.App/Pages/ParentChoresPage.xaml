@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<pages:LivePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Chores.App.Controls"
+             xmlns:pages="clr-namespace:Chores.App.Pages"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.ParentChoresPage"
+             x:DataType="vm:ParentChoresViewModel">
+    <ScrollView>
+        <VerticalStackLayout Padding="18,40,18,24" Spacing="12">
+            <Label Text="Chores" Style="{StaticResource PageTitle}" />
+            <controls:ChoiceBar Choices="{Binding KidChoices}" Picked="OnKidPicked" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Chores}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SetUpRow">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChoreTapped" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Button Text="Add a chore" IsVisible="{Binding HasKid}" Clicked="OnAdd" Style="{StaticResource PrimaryButton}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</pages:LivePage>

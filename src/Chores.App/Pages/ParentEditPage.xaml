@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Chores.App.Controls"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.ParentEditPage"
+             x:DataType="vm:EditChoreViewModel">
+    <Grid SafeAreaEdges="All" RowDefinitions="*,Auto" Padding="18,40,18,20" RowSpacing="12">
+        <ScrollView>
+            <VerticalStackLayout Spacing="14">
+                <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+                <Entry Text="{Binding Name}" Placeholder="What needs doing?" MaxLength="80" FontFamily="Body" FontSize="17" TextColor="{StaticResource Ink}" />
+
+                <controls:ChoiceBar Choices="{Binding Modes, Mode=OneTime}" Picked="OnModePicked" />
+                <controls:ChoiceBar Choices="{Binding DayChoices, Mode=OneTime}" Picked="OnDayPicked">
+                    <controls:ChoiceBar.Triggers>
+                        <DataTrigger TargetType="controls:ChoiceBar" Binding="{Binding IsOneTime}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </controls:ChoiceBar.Triggers>
+                </controls:ChoiceBar>
+                <DatePicker Date="{Binding Date}" MinimumDate="{Binding FirstDate}" Format="dddd, MMMM d" IsVisible="{Binding IsOneTime}" FontFamily="Body" FontSize="17" TextColor="{StaticResource Ink}" SemanticProperties.Hint="Which day" />
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Photo needed" Style="{StaticResource RowTitle}" />
+                            <Label Text="Taken live in the app's camera" Style="{StaticResource RowDetail}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding NeedsPhoto}" OnColor="{StaticResource Green}" ThumbColor="White" SemanticProperties.Description="Photo needed" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Deadline" Style="{StaticResource RowTitle}" />
+                            <Label Text="Marked late after this time" Style="{StaticResource RowDetail}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding HasDeadline}" OnColor="{StaticResource Green}" ThumbColor="White" SemanticProperties.Description="Deadline" />
+                        <TimePicker Grid.Row="1" Time="{Binding Deadline}" IsVisible="{Binding HasDeadline}" Format="h:mm tt" FontFamily="Body" FontSize="17" TextColor="{StaticResource Ink}" SemanticProperties.Hint="Deadline time" />
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="Existing" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Button x:Name="Copy" Text="Copy to…" Clicked="OnCopy" Style="{StaticResource SecondaryButton}" />
+                    <Button Grid.Column="1" Text="{Binding PauseText, Mode=OneTime}" Clicked="OnPause" Style="{StaticResource SecondaryButton}" />
+                    <Button Grid.Column="2" Text="Remove" Clicked="OnRemove" TextColor="{StaticResource Red}" BorderColor="{StaticResource Red}" Style="{StaticResource SecondaryButton}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Button Grid.Row="1" Text="Save" IsEnabled="{Binding CanSave}" Clicked="OnSave" Style="{StaticResource PrimaryButton}" />
+    </Grid>
+</ContentPage>
