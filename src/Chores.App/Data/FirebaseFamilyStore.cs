@@ -29,8 +29,8 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
             () =>
             {
                 var items = Cloud.Firestore.Collection("items")
-                    .WhereGreaterThanOrEqualTo("date", Documents.ToText(from))
-                    .WhereLessThanOrEqualTo("date", Documents.ToText(to));
+                    .WhereGreaterThanOrEqualTo("date", Documents.ToText(from)!)
+                    .WhereLessThanOrEqualTo("date", Documents.ToText(to)!);
                 return kidId is null ? items : items.WhereEqualTo("kidId", kidId);
             },
             _background,

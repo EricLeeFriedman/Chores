@@ -38,7 +38,7 @@ internal static class Documents
     {
         var fields = new Dictionary<string, Java.Lang.Object>
         {
-            ["status"] = ToText(item.Status),
+            ["status"] = ToText(item.Status)!,
             ["decidedBy"] = item.DecidedBy!,
             ["note"] = item.Note!,
         };
