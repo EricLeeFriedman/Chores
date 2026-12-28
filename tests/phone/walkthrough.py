@@ -1,0 +1,81 @@
+"""Walks through the installed app on a connected phone or emulator, as a kid and then a parent.
+
+Fails if a screen doesn't show what it should. Saves a screenshot of every screen.
+Usage: python3 walkthrough.py <apk> <screenshot folder>
+"""
+
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+APP = "com.jooballin.chores"
+TIMEOUT_SECONDS = 60
+
+
+def adb(*args: str) -> bytes:
+    return subprocess.run(["adb", *args], check=True, stdout=subprocess.PIPE).stdout
+
+
+def find(text: str):
+    """The middle of the first thing on screen whose text contains `text`, or None."""
+    dump = adb("exec-out", "uiautomator", "dump", "/dev/tty").decode(errors="replace")
+    start, end = dump.find("<?xml"), dump.rfind("</hierarchy>")
+    if start < 0 or end < 0:
+        return None
+    for node in ET.fromstring(dump[start : end + len("</hierarchy>")]).iter("node"):
+        if text in node.get("text", ""):
+            left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            return (left + right) // 2, (top + bottom) // 2
+    return None
+
+
+def wait_for(text: str):
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        if spot := find(text):
+            return spot
+        time.sleep(0.5)
+    screenshot("failed")
+    print(adb("logcat", "-d", "-t", "300", "*:E").decode(errors="replace"))
+    sys.exit(f"Never saw: {text}")
+
+
+def tap(text: str) -> None:
+    x, y = wait_for(text)
+    adb("shell", "input", "tap", str(x), str(y))
+
+
+def screenshot(name: str) -> None:
+    (shots / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def see(name: str, *texts: str) -> None:
+    for text in texts:
+        wait_for(text)
+    screenshot(name)
+    print(f"ok: {name}")
+
+
+apk, shots = sys.argv[1], Path(sys.argv[2])
+shots.mkdir(parents=True, exist_ok=True)
+
+adb("install", "-r", apk)
+adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
+
+see("1-start", "made-up family", "Maya", "Dad")
+tap("Maya")
+see("2-kid-today", "Not cleared yet", "1 of 4 approved", "Try again: One shoe is on the floor")
+tap("Practice musical instrument")
+see("3-kid-chore", "I did it")
+tap("I did it")
+see("4-kid-sent", "Waiting for approval")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("Dad")
+see("5-parent-home", "Waiting for you", "Josie,", "Maya,", "1 approved, 1 waiting, 2 to do")
+tap("Review")
+see("6-parent-review", "What needs fixing?", "Send back")
+tap("Approve")
+see("7-parent-approved", "Waiting for you", "1 approved, 1 to do")
