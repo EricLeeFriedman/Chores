@@ -50,14 +50,14 @@ public partial class CameraPage : ContentPage
         }
     }
 
-    protected override async void OnAppearing()
+    // Not when the page appears, which can be before the camera view is ready to start.
+    private async void OnCameraLoaded(object? sender, EventArgs e)
     {
-        base.OnAppearing();
         _problem = null;
+        using var timeout = new CancellationTokenSource(StartTimeout);
         try
         {
             // The photo is of a chore, so always start with the camera on the back of the phone.
-            using var timeout = new CancellationTokenSource(StartTimeout);
             var cameras = await Camera.GetAvailableCameras(timeout.Token);
             Camera.SelectedCamera = cameras.FirstOrDefault(c => c.Position == CameraPosition.Rear) ?? cameras[0];
             await Camera.StartCameraPreview(timeout.Token);
@@ -68,9 +68,13 @@ public partial class CameraPage : ContentPage
 
             Snap.IsEnabled = true;
         }
-        catch (Exception e)
+        catch (OperationCanceledException) when (!timeout.IsCancellationRequested)
         {
-            Android.Util.Log.Warn("Chores", $"The camera didn't start: {e}");
+            // The page closed before the camera started.
+        }
+        catch (Exception problem)
+        {
+            Android.Util.Log.Warn("Chores", $"The camera didn't start: {problem}");
 
             // Another app may be using the camera, or the phone may not have one that works.
             await DisplayAlertAsync("The camera didn't start", "Go back and try again.", "OK");

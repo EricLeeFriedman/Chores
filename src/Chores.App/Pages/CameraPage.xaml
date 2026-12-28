@@ -8,7 +8,7 @@
              x:Class="Chores.App.Pages.CameraPage">
     <Grid RowDefinitions="Auto,*,Auto" Padding="0,36,0,0">
         <Label x:Name="Heading" Margin="20,12" FontFamily="BodySemiBold" FontSize="18" TextColor="White" />
-        <toolkit:CameraView x:Name="Camera" Grid.Row="1" />
+        <toolkit:CameraView x:Name="Camera" Grid.Row="1" Loaded="OnCameraLoaded" />
         <Image x:Name="Photo" Grid.Row="1" IsVisible="False" Aspect="AspectFit" BackgroundColor="{StaticResource Ink}" SemanticProperties.Description="Your photo" />
         <controls:PhotoFrame x:Name="Example" Grid.Row="1" IsVisible="False" Aspect="AspectFill" BackgroundColor="White" WidthRequest="96" HeightRequest="128" HorizontalOptions="Start" VerticalOptions="Start" Margin="14" Description="What done looks like, tap to resize">
             <controls:PhotoFrame.GestureRecognizers>
