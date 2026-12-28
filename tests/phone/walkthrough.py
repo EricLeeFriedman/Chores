@@ -49,7 +49,9 @@ def wait_for(text: str):
     screenshot("failed")
     print("On screen:", texts_on_screen())
     print(adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity|topResumed'; true").decode())
-    print(adb("logcat", "-d", "-t", "400").decode(errors="replace"))
+    print(adb("logcat", "-d", "-b", "crash").decode(errors="replace"))
+    log = adb("logcat", "-d").decode(errors="replace").splitlines()
+    print("\n".join(line for line in log if re.search(r"chores|DOTNET|AndroidRuntime: [^>]*(Exception|Error)", line, re.I)))
     sys.exit(f"Never saw: {text}")
 
 
@@ -73,7 +75,8 @@ apk, shots = sys.argv[1], Path(sys.argv[2])
 shots.mkdir(parents=True, exist_ok=True)
 
 adb("install", "-r", apk)
-adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
+activity = adb("shell", "cmd", "package", "resolve-activity", "--brief", APP).decode().split()[-1]
+print(adb("shell", "am", "start", "-W", "-n", activity).decode())
 
 see("1-start", "made-up family", "Maya", "Dad")
 tap("Maya")
