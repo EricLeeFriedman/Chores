@@ -11,7 +11,7 @@ using Activity = Android.App.Activity;
 
 namespace Chores.App.Data;
 
-/// <summary>Signing in with a parent's code or with Google, and finding out who in the family that is.</summary>
+/// <summary>Signing in with a parent's code, or with Google for parents, and finding out who in the family that is.</summary>
 public sealed class Account
 {
     public Task<bool> IsTestAsync() => Task.Run(() => Cloud.IsTest);
@@ -46,10 +46,27 @@ public sealed class Account
         }
         catch (FirebaseFirestoreException e) when (e.GetCode() == FirebaseFirestoreException.Code.PermissionDenied)
         {
-            Cloud.Auth.SignOut();
-            throw new NotInFamilyException(user.Email);
+            var email = user.Email;
+            await ForgetAsync(user);
+            throw new NotInFamilyException(email);
         }
     });
+
+    /// <summary>Deletes the sign-in too, so nothing is kept about an account that isn't in the family.</summary>
+    private static async Task ForgetAsync(FirebaseUser user)
+    {
+        try
+        {
+            await user.Delete().AsAsync();
+        }
+        catch (Java.Lang.Exception e)
+        {
+            // Firebase only allows this soon after signing in.
+            Android.Util.Log.Warn("Chores", $"The sign-in wasn't deleted: {e.Message}");
+        }
+
+        Cloud.Auth.SignOut();
+    }
 
     /// <summary>The copy on this phone if there is one, or else the server's.</summary>
     private static async Task<DocumentSnapshot> GetAsync(DocumentReference document)

@@ -225,32 +225,58 @@ public class ViewModelTests
 
         var add = family.Edit();
         Assert.False(add.CanSave);
+        Assert.False(add.ShowsEmail);
         add.Name = "Robin";
+        Assert.True(add.CanSave);
+        add.PickRole(add.Roles[1]);
+        Assert.True(add.ShowsEmail);
         add.Email = "robin";
         Assert.False(add.CanSave);
         add.Email = " Robin@Example.com ";
         Assert.True(add.CanSave);
         await add.SaveAsync();
         _ui.Run();
-        var robin = family.People[^1].Person;
-        Assert.Equal(new Person("robin@example.com", "Robin", Role.Kid), robin);
-        Assert.Contains(parent.Kids, k => k.Name == "Robin");
+        var robin = family.People.Single(p => p.Name == "Robin").Person;
+        Assert.Equal(new Person("robin@example.com", "Robin", Role.Parent), robin);
+        Assert.Contains(family.People, p => p.Detail == "Parent, robin@example.com");
 
         var again = family.Edit();
         again.Name = "Robin";
+        again.PickRole(again.Roles[1]);
         again.Email = "robin@example.com";
         Assert.True(again.IsTaken);
         Assert.False(again.CanSave);
 
         var edit = family.Edit(robin);
-        edit.PickRole(edit.Roles[1]);
+        Assert.False(edit.CanChangeRole);
+        edit.Name = "Rob";
         await edit.SaveAsync();
         _ui.Run();
-        Assert.Contains(family.People, p => p.Detail == "Parent, robin@example.com");
+        Assert.Contains(family.People, p => p.Name == "Rob");
 
         await family.Edit(robin).RemoveAsync();
         _ui.Run();
-        Assert.DoesNotContain(family.People, p => p.Name == "Robin");
+        Assert.DoesNotContain(family.People, p => p.Name == "Rob");
+    }
+
+    [Fact]
+    public async Task Kid_never_gets_an_address()
+    {
+        var parent = ShowParent();
+        var family = ShowFamily(parent);
+        var add = family.Edit();
+        add.Name = "Robin";
+        add.PickRole(add.Roles[1]);
+        add.Email = "robin@example.com";
+        add.PickRole(add.Roles[0]);
+        Assert.False(add.ShowsEmail);
+        await add.SaveAsync();
+        _ui.Run();
+
+        var robin = family.People.Single(p => p.Name == "Robin").Person;
+        Assert.Null(robin.Email);
+        Assert.Contains(parent.Kids, k => k.Name == "Robin");
+        Assert.True(family.Edit(robin).CanChangeRole);
     }
 
     [Fact]

@@ -13,7 +13,7 @@
             <Label Text="Ask a parent for a code to join your family" Style="{StaticResource RowDetail}" />
             <Entry x:Name="Code" Placeholder="Your code" MaxLength="12" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" ReturnType="Go" Completed="OnJoin" />
             <Button Text="Join" Clicked="OnJoin" Style="{StaticResource PrimaryButton}" />
-            <Button x:Name="GoogleSignIn" Text="Sign in with Google" IsVisible="False" Clicked="OnGoogleSignIn" Style="{StaticResource SecondaryButton}" />
+            <Button x:Name="GoogleSignIn" Text="Parents: sign in with Google" IsVisible="False" Clicked="OnGoogleSignIn" Style="{StaticResource SecondaryButton}" />
             <Button Text="Try it with a sample family" Clicked="OnSample" Style="{StaticResource QuietButton}" />
             <VerticalStackLayout x:Name="TestSignIn" IsVisible="False" Spacing="10">
                 <Button Text="Maya" Clicked="OnTestSignIn" Style="{StaticResource SecondaryButton}" />

@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// people/{person}   who is in the family: name, role ('kid' or 'parent'). The ID is their Gmail
-//                   address if they sign in with Google, or else random
+// people/{person}   who is in the family: name, role ('kid' or 'parent'). The ID is random, or a
+//                   parent's Gmail address if they sign in with Google
 // codes/{code}      lets one phone join as someone, once and for a day
 // members/{login}   who a phone that joined with a code belongs to
 // chores/{id}       what a parent has set up for a kid
@@ -41,7 +41,7 @@ service cloud.firestore {
       function isPerson() {
         let next = request.resource.data;
         return person == person.lower()
-          && person.matches('[^@ ]+@[^@ ]+|[0-9a-f]{32}')
+          && (person.matches('[0-9a-f]{32}') || (next.role == 'parent' && person.matches('[^@ ]+@[^@ ]+')))
           && next.keys().hasOnly(['name', 'role'])
           && next.name is string && next.name.size() > 0
           && next.role in ['kid', 'parent'];

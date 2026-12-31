@@ -6,8 +6,10 @@ import {
 } from "firebase/firestore";
 import { getBytes, ref, uploadBytes } from "firebase/storage";
 
-const KID = "kid@example.com";
-const SIBLING = "sibling@example.com";
+// Kids have random ids, never an email address.
+const KID = "a".repeat(32);
+const SIBLING = "b".repeat(32);
+const NEW_KID = "c".repeat(32);
 const PARENT = "parent@example.com";
 const STRANGER = "stranger@example.com";
 const HOUR = 60 * 60 * 1000;
@@ -32,6 +34,9 @@ beforeEach(async () => {
     await setDoc(doc(db, "people", KID), { name: "Kid", role: "kid" });
     await setDoc(doc(db, "people", SIBLING), { name: "Sibling", role: "kid" });
     await setDoc(doc(db, "people", PARENT), { name: "Parent", role: "parent" });
+    for (const kid of [KID, SIBLING, NEW_KID]) {
+      await setDoc(doc(db, "members", kid), { personId: kid, code: "used" });
+    }
     await setDoc(doc(db, "items/music"), item());
     await setDoc(doc(db, "items/shoes"), item({ needsPhoto: true }));
     await setDoc(doc(db, "items/yesterday"), item({ closesAt: Timestamp.fromMillis(Date.now() - HOUR) }));
@@ -46,11 +51,12 @@ const item = (more) => ({
   decidedBy: null, note: null, ...more,
 });
 
-const as = (email, verified = true) => env.authenticatedContext(email, { email, email_verified: verified });
-const dbOf = (email) => as(email).firestore();
-
 const CODE = "ABCD2345";
 const phone = (login) => env.authenticatedContext(login, { firebase: { sign_in_provider: "anonymous" } });
+// Kids are on a phone that joined with a code, and everyone else signs in with Google.
+const as = (person, verified = true) =>
+  person.includes("@") ? env.authenticatedContext(person, { email: person, email_verified: verified }) : phone(person);
+const dbOf = (person) => as(person).firestore();
 const codeFor = (personId, hours = 24) => ({ personId, expiresAt: Timestamp.fromMillis(Date.now() + hours * HOUR) });
 const join = (login, personId, code = CODE) => {
   const db = phone(login).firestore();
@@ -130,19 +136,28 @@ test("nobody can add themselves to the family", async () => {
 
 test("a parent lets people in, changes them and removes them", async () => {
   const db = dbOf(PARENT);
-  const person = doc(db, "people", STRANGER);
+  const person = doc(db, "people", NEW_KID);
   await assertFails(setDoc(person, { name: "S", role: "owner" }));
   await assertFails(setDoc(person, { name: "", role: "kid" }));
-  await assertFails(setDoc(doc(db, "people", "Upper@example.com"), { name: "S", role: "kid" }));
   await assertSucceeds(setDoc(person, { name: "S", role: "kid" }));
-  await assertSucceeds(getDoc(doc(dbOf(STRANGER), "people", STRANGER)));
+  await assertSucceeds(getDoc(doc(dbOf(NEW_KID), "people", NEW_KID)));
   await assertSucceeds(setDoc(person, { name: "S", role: "parent" }));
   await assertSucceeds(deleteDoc(person));
-  await assertFails(getDoc(doc(dbOf(STRANGER), "people", STRANGER)));
+  await assertFails(getDoc(doc(dbOf(NEW_KID), "people", NEW_KID)));
+});
+
+test("a parent can be known by an email address, but a kid can't", async () => {
+  const db = dbOf(PARENT);
+  const person = doc(db, "people", STRANGER);
+  await assertFails(setDoc(person, { name: "S", role: "kid" }));
+  await assertFails(setDoc(doc(db, "people", "Upper@example.com"), { name: "S", role: "parent" }));
+  await assertSucceeds(setDoc(person, { name: "S", role: "parent" }));
+  await assertSucceeds(getDoc(doc(dbOf(STRANGER), "people", STRANGER)));
+  await assertFails(setDoc(person, { name: "S", role: "kid" }));
 });
 
 test("kids cannot change the family", async () => {
-  await assertFails(setDoc(doc(dbOf(KID), "people", STRANGER), { name: "S", role: "kid" }));
+  await assertFails(setDoc(doc(dbOf(KID), "people", NEW_KID), { name: "S", role: "kid" }));
   await assertFails(deleteDoc(doc(dbOf(KID), "people", SIBLING)));
 });
 

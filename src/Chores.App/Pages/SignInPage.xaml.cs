@@ -79,7 +79,7 @@ public partial class SignInPage : ContentPage
         {
             Message.Text = e.Email is null
                 ? "This phone isn't in the family anymore. Ask a parent for a new code."
-                : $"{e.Email} isn't in the family yet. Ask a parent to add it, or pick another account.";
+                : $"{e.Email} isn't a parent in this family. Kids join with a code from a parent.";
         }
         catch (Exception e)
         {

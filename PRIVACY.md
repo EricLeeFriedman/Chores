@@ -8,9 +8,11 @@ parents set up the app and decide who is added.
 
 ## What the app keeps
 
-- **Who you are:** the name a parent gives you. If you join with a code from a parent, that is all.
-  If you choose to sign in with Google instead, the app also keeps your account's email address, and
-  Google shares your account's name and picture link with the sign-in service.
+- **Children:** the first name or nickname a parent gives them. They join with a code from a parent,
+  so the app doesn't ask for or keep a child's full name, email address, home address or birthday.
+- **Parents:** a first name or nickname too. A parent who chooses to sign in with Google also has
+  their email address kept, and Google shares their account's name and picture link with the sign-in
+  service.
 - **Chores:** each day's chores, when they were sent, approved or sent back, and notes from parents.
 - **Photos:** pictures you take in the app to show a finished chore, and example pictures that
   parents add. The app only uses the camera while you are taking a picture.
@@ -43,7 +45,7 @@ To delete a person's Chores account and information:
 2. The parent writes to the contact email address on the app's Google Play page and asks for a
    deletion. We may ask something to confirm who is asking.
 
-We then delete the person's name, email address, sign-in, notification address, chores, history, notes
+We then delete the person's name, email address if they are a parent, sign-in, notification address, chores, history, notes
 and photos. We don't keep any of it. You can also ask us to delete only some of it, such as photos, and
 keep the account.
 
