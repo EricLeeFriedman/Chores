@@ -10,9 +10,10 @@ public sealed class Tabs : TabbedPage
     public Tabs(params (string Title, string Icon, Page Page)[] tabs)
     {
         On<AndroidPlatform>().SetToolbarPlacement(ToolbarPlacement.Bottom).SetIsSwipePagingEnabled(false);
-        BarBackgroundColor = Colors.White;
-        SelectedTabColor = (Color)Microsoft.Maui.Controls.Application.Current!.Resources["Blue"];
-        UnselectedTabColor = (Color)Microsoft.Maui.Controls.Application.Current.Resources["Muted"];
+        var colors = Microsoft.Maui.Controls.Application.Current!.Resources;
+        BarBackgroundColor = (Color)colors["Surface"];
+        SelectedTabColor = (Color)colors["LightBlue"];
+        UnselectedTabColor = (Color)colors["Muted"];
 
         foreach (var (title, icon, page) in tabs)
         {

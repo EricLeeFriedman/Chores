@@ -39,19 +39,19 @@ public sealed class StatusMark : Border
 
     private void Draw()
     {
-        var (symbol, fill, text) = Status switch
+        var (symbol, fill) = Status switch
         {
-            ItemStatus.Waiting => ("…", "Yellow", "Ink"),
-            ItemStatus.SentBack => ("!", "Red", "White"),
-            ItemStatus.Approved => ("✓", "Green", "White"),
-            _ => ("", "White", "Ink"),
+            ItemStatus.Waiting => ("…", "Yellow"),
+            ItemStatus.SentBack => ("!", "Red"),
+            ItemStatus.Approved => ("✓", "Green"),
+            _ => ("", "Surface"),
         };
 
         _symbol.Text = symbol;
-        _symbol.TextColor = Find(text);
+        _symbol.TextColor = Find("Background");
         BackgroundColor = Find(fill);
         Stroke = Find(Status == ItemStatus.ToDo ? "Outline" : fill);
 
-        static Color Find(string name) => name == "White" ? Colors.White : (Color)Application.Current!.Resources[name];
+        static Color Find(string name) => (Color)Application.Current!.Resources[name];
     }
 }

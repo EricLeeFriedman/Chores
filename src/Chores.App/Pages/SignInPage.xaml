@@ -7,7 +7,7 @@
         <VerticalStackLayout Spacing="12">
             <Label Text="Chores" Style="{StaticResource PageTitle}" />
             <Label x:Name="Message" />
-            <ActivityIndicator x:Name="Busy" IsRunning="True" Color="{StaticResource Blue}" HorizontalOptions="Start" />
+            <ActivityIndicator x:Name="Busy" IsRunning="True" Color="{StaticResource LightBlue}" HorizontalOptions="Start" />
         </VerticalStackLayout>
         <Button x:Name="GoogleSignIn" Grid.Row="1" Text="Sign in with Google" IsVisible="False" Clicked="OnGoogleSignIn" Style="{StaticResource PrimaryButton}" />
         <VerticalStackLayout x:Name="TestSignIn" Grid.Row="1" IsVisible="False" Spacing="10">

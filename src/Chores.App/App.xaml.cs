@@ -14,7 +14,7 @@ public partial class App : Application
     protected override Window CreateWindow(IActivationState? activationState) =>
         new(_services.GetRequiredService<Screens>().CreateSignIn())
         {
-            // White clock and icons, because the bar behind them is dark blue.
+            // White clock and icons, because every screen is dark.
             StatusBarTheme = StatusBarTheme.Dark,
         };
 }

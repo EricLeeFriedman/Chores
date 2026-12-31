@@ -13,7 +13,7 @@
             <VerticalStackLayout Spacing="12">
                 <Label Text="{Binding Greeting}" FontFamily="BodySemiBold" TextColor="White" />
                 <Label Text="{Binding Status}" FontFamily="Heading" FontSize="40" TextColor="White" SemanticProperties.HeadingLevel="Level1" />
-                <ProgressBar Progress="{Binding ProgressFraction}" ProgressColor="#5BE0AE" />
+                <ProgressBar Progress="{Binding ProgressFraction}" ProgressColor="{StaticResource Green}" />
                 <Label Text="{Binding Progress}" TextColor="White" />
             </VerticalStackLayout>
         </Border>
@@ -25,7 +25,7 @@
                             <Border Style="{StaticResource Card}">
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static model:ItemStatus.SentBack}">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Peach}" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource DarkRed}" />
                                     </DataTrigger>
                                 </Border.Triggers>
                                 <Border.GestureRecognizers>
