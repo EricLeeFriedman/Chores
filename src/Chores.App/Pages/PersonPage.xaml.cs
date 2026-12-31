@@ -5,7 +5,7 @@ namespace Chores.App.Pages;
 /// <summary>Adds someone to the family, or changes or removes them.</summary>
 public partial class PersonPage : ContentPage
 {
-    private const string AppLink = "https://github.com/EricLeeFriedman/Chores/releases/latest/download/chores.apk";
+    private const string AppLink = "https://play.google.com/apps/internaltest/4699341038682901867";
 
     private readonly EditPersonViewModel _edit;
 

@@ -47,6 +47,9 @@ npm run seed
 To connect to the real family instead, put `google-services.json` in `src/Chores.App`.
 
 Every pull request runs the tests, builds the app and walks through it on an emulator. Every merge
-to `main` then publishes a signed install file under **Releases**. That needs three repository
-secrets: `ANDROID_KEYSTORE` (the key file, base64), `ANDROID_KEYSTORE_PASSWORD` and
-`GOOGLE_SERVICES_JSON` (the contents of `google-services.json`).
+to `main` then updates Firebase, publishes a signed install file under **Releases** and sends the
+same version to the internal testing track on Google Play, which updates the family's phones.
+`backend/allow-github.sh` set up that access.
+
+Signing needs three repository secrets: `ANDROID_KEYSTORE` (the key file, base64),
+`ANDROID_KEYSTORE_PASSWORD` and `GOOGLE_SERVICES_JSON` (the contents of `google-services.json`).
