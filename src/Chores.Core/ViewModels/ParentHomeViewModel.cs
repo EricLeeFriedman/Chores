@@ -41,6 +41,10 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
     [ObservableProperty]
     public partial IReadOnlyList<KidCard> Kids { get; private set; } = [];
 
+    /// <summary>True once it is known that nobody has been added to do chores yet.</summary>
+    [ObservableProperty]
+    public partial bool HasNoKids { get; private set; }
+
     public bool HasWaiting => Waiting.Count > 0;
 
     /// <summary>Call each time the screen appears, so a new day shows new cards.</summary>
@@ -51,7 +55,11 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
 
         var today = Today;
         var showing = _showing;
-        _peopleWatch = store.WatchPeople(people => Update(() => _kids = [.. people.Where(p => p.Role == Role.Kid).OrderBy(p => p.Name)]));
+        _peopleWatch = store.WatchPeople(people => Update(() =>
+        {
+            _kids = [.. people.Where(p => p.Role == Role.Kid).OrderBy(p => p.Name)];
+            HasNoKids = _kids.Count == 0;
+        }));
         _daysWatch = store.WatchDays(null, today.AddDays(-ReviewDays), today, days => Update(() => _days = days));
 
         void Update(Action update) => ui.Post(() =>
@@ -73,6 +81,9 @@ public sealed partial class ParentHomeViewModel(IFamilyStore store, IPhotoStore 
     }
 
     public ReviewViewModel Review(WaitingRow row) => new(store, photos, clock, _parent!, row.Day, row.Item, row.Detail);
+
+    /// <summary>Who can use the app.</summary>
+    public FamilyViewModel OpenFamily() => new(store, ui, _parent!);
 
     /// <summary>A closer look at a kid's day.</summary>
     public ParentDayViewModel Open(KidCard card) => new(store, photos, ui, clock, _parent!, card.Kid, Today);

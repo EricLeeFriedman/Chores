@@ -51,6 +51,8 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
+            <Label Text="Nobody has chores yet. Add your kids under Family." IsVisible="{Binding HasNoKids}" />
+            <Button Text="Family" Clicked="OnFamily" Style="{StaticResource SecondaryButton}" />
             <Button Text="Sign out" Clicked="OnSignOut" Style="{StaticResource QuietButton}" />
         </VerticalStackLayout>
     </ScrollView>

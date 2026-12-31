@@ -120,6 +120,31 @@ test("nobody can add themselves to the family", async () => {
   await assertFails(updateDoc(doc(dbOf(KID), "people", KID), { role: "parent" }));
 });
 
+test("a parent lets people in, changes them and removes them", async () => {
+  const db = dbOf(PARENT);
+  const person = doc(db, "people", STRANGER);
+  await assertFails(setDoc(person, { name: "S", role: "owner" }));
+  await assertFails(setDoc(person, { name: "", role: "kid" }));
+  await assertFails(setDoc(doc(db, "people", "Upper@example.com"), { name: "S", role: "kid" }));
+  await assertSucceeds(setDoc(person, { name: "S", role: "kid" }));
+  await assertSucceeds(getDoc(doc(dbOf(STRANGER), "people", STRANGER)));
+  await assertSucceeds(setDoc(person, { name: "S", role: "parent" }));
+  await assertSucceeds(deleteDoc(person));
+  await assertFails(getDoc(doc(dbOf(STRANGER), "people", STRANGER)));
+});
+
+test("kids cannot change the family", async () => {
+  await assertFails(setDoc(doc(dbOf(KID), "people", STRANGER), { name: "S", role: "kid" }));
+  await assertFails(deleteDoc(doc(dbOf(KID), "people", SIBLING)));
+});
+
+test("a parent can rename but not demote or remove themselves", async () => {
+  const me = doc(dbOf(PARENT), "people", PARENT);
+  await assertSucceeds(setDoc(me, { name: "Mom", role: "parent" }));
+  await assertFails(setDoc(me, { name: "Mom", role: "kid" }));
+  await assertFails(deleteDoc(me));
+});
+
 test("strangers and unverified emails see nothing", async () => {
   for (const context of [as(STRANGER), as(PARENT, false), env.unauthenticatedContext()]) {
     await assertFails(getDoc(doc(context.firestore(), "items/music")));

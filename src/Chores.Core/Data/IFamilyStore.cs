@@ -14,6 +14,12 @@ public interface IFamilyStore
 {
     IDisposable WatchPeople(Action<IReadOnlyList<Person>> changed);
 
+    /// <summary>Lets someone into the family, or changes who they are. Only parents may.</summary>
+    Task SaveAsync(Person person);
+
+    /// <summary>Takes away someone's access. Their chores come back if they are added again.</summary>
+    Task RemovePersonAsync(string personId);
+
     /// <summary>
     /// Watches the days in the range, both ends included. Days with nothing to do are left out.
     /// Kids may only watch their own days, so they must pass their id. Null watches every kid.

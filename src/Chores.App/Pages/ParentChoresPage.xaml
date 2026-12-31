@@ -26,6 +26,7 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
+            <Label Text="Add your kids first, under Family on the Home tab." IsVisible="{Binding HasNoKids}" />
             <Button Text="Add a chore" IsVisible="{Binding HasKid}" Clicked="OnAdd" Style="{StaticResource PrimaryButton}" />
         </VerticalStackLayout>
     </ScrollView>

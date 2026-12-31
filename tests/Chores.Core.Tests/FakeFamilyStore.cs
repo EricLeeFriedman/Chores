@@ -6,7 +6,7 @@ namespace Chores.Core.Tests;
 /// <summary>A made-up family held in memory.</summary>
 internal sealed class FakeFamilyStore : IFamilyStore
 {
-    private static readonly Person[] People =
+    private readonly List<Person> _people =
     [
         new("maya", "Maya", Role.Kid),
         new("josie", "Josie", Role.Kid),
@@ -41,7 +41,20 @@ internal sealed class FakeFamilyStore : IFamilyStore
 
     public int WatchCount => _watches.Count;
 
-    public IDisposable WatchPeople(Action<IReadOnlyList<Person>> changed) => Watch(() => changed(People));
+    public IDisposable WatchPeople(Action<IReadOnlyList<Person>> changed) => Watch(() => changed([.. _people]));
+
+    public Task SaveAsync(Person person)
+    {
+        _people.RemoveAll(p => p.Id == person.Id);
+        _people.Add(person);
+        return ReportAsync();
+    }
+
+    public Task RemovePersonAsync(string personId)
+    {
+        _people.RemoveAll(p => p.Id == personId);
+        return ReportAsync();
+    }
 
     public IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed) =>
         Watch(() => changed([.. _days.Values.Where(d => (kidId is null || d.KidId == kidId) && d.Date >= from && d.Date <= to)]));

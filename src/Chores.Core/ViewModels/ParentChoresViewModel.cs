@@ -27,6 +27,10 @@ public sealed partial class ParentChoresViewModel(IFamilyStore store, IPhotoStor
     [ObservableProperty]
     public partial IReadOnlyList<SetUpRow> Chores { get; private set; } = [];
 
+    /// <summary>True once it is known that nobody has been added to do chores yet.</summary>
+    [ObservableProperty]
+    public partial bool HasNoKids { get; private set; }
+
     public bool HasKid => Kid is not null;
 
     /// <summary>The kids other than the one shown, for copying a chore to.</summary>
@@ -39,6 +43,7 @@ public sealed partial class ParentChoresViewModel(IFamilyStore store, IPhotoStor
         _peopleWatch = store.WatchPeople(people => Update(() =>
         {
             _kids = [.. people.Where(p => p.Role == Role.Kid).OrderBy(p => p.Name)];
+            HasNoKids = _kids.Count == 0;
             KidChoices = [.. _kids.Select(k => new Choice(k.Name))];
             Select(_kids.FirstOrDefault(k => k.Id == Kid?.Id) ?? _kids.FirstOrDefault());
         }));

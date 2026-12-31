@@ -6,7 +6,8 @@ rules_version = '2';
 // items/{id}        one chore on one day, created by the server
 // devices/{phone}   the phones to send notifications to
 //
-// People are added in the Firebase console, so nobody can let themselves in.
+// Only parents add people, so nobody can let themselves in. The first parent is added in the
+// Firebase console.
 service cloud.firestore {
   match /databases/{database}/documents {
     function email() {
@@ -26,6 +27,19 @@ service cloud.firestore {
     match /people/{person} {
       allow get: if role() == 'parent' || (role() == 'kid' && person == email());
       allow list: if role() == 'parent';
+
+      // Parents can't demote or remove themselves, so a family always has one.
+      allow create, update: if role() == 'parent' && isPerson() && (person != email() || request.resource.data.role == 'parent');
+      allow delete: if role() == 'parent' && person != email();
+
+      function isPerson() {
+        let next = request.resource.data;
+        return person == person.lower()
+          && person.matches('[^@ ]+@[^@ ]+')
+          && next.keys().hasOnly(['name', 'role'])
+          && next.name is string && next.name.size() > 0
+          && next.role in ['kid', 'parent'];
+      }
     }
 
     match /chores/{chore} {

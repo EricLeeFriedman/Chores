@@ -25,6 +25,17 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
             _background,
             people => changed([.. people.Select(p => p.ToPerson())]));
 
+    public Task SaveAsync(Person person) => Task.Run(() =>
+        LogFailure(Cloud.Firestore.Collection("people").Document(person.Id)
+            .Set(new JavaDictionary<string, Java.Lang.Object>
+            {
+                ["name"] = person.Name!,
+                ["role"] = (person.Role == Role.Parent ? "parent" : "kid")!,
+            })));
+
+    public Task RemovePersonAsync(string personId) => Task.Run(() =>
+        LogFailure(Cloud.Firestore.Collection("people").Document(personId).Delete()));
+
     public IDisposable WatchDays(string? kidId, DateOnly from, DateOnly to, Action<IReadOnlyList<KidDay>> changed) =>
         new Watch(
             () =>
