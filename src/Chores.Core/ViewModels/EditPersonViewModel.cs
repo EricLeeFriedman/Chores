@@ -33,6 +33,9 @@ public sealed partial class EditPersonViewModel : ObservableObject
     /// <summary>Parents can't remove themselves or become a kid, so a family always has a parent.</summary>
     public bool CanChangeAccess => !_isMe;
 
+    /// <summary>A parent who is known by their email address stays one, because kids can't have it.</summary>
+    public bool CanChangeRole => CanChangeAccess && _person?.Email is null;
+
     public bool CanRemove => !IsNew && CanChangeAccess;
 
     public IReadOnlyList<Choice> Roles => [_kid, _parent];
@@ -41,12 +44,15 @@ public sealed partial class EditPersonViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSave))]
     public partial string Name { get; set; }
 
-    /// <summary>Lets them sign in with Google too, if there is one. It can't change once they are added.</summary>
+    /// <summary>
+    /// Lets a parent sign in with Google too, if there is one. It can't change once they are added.
+    /// Kids never have one, so the family keeps no more about them than it needs.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSave), nameof(IsTaken))]
     public partial string Email { get; set; }
 
-    public bool ShowsEmail => IsNew || Email.Length > 0;
+    public bool ShowsEmail => _parent.IsOn && (IsNew || _person!.Email is not null);
 
     public bool IsTaken => IsNew && _taken.Contains(Id);
 
@@ -56,6 +62,9 @@ public sealed partial class EditPersonViewModel : ObservableObject
     {
         _kid.IsOn = role == _kid;
         _parent.IsOn = role == _parent;
+        OnPropertyChanged(nameof(ShowsEmail));
+        OnPropertyChanged(nameof(IsTaken));
+        OnPropertyChanged(nameof(CanSave));
     }
 
     public Task SaveAsync() => _store.SaveAsync(new Person(Id, Name.Trim(), _parent.IsOn ? Role.Parent : Role.Kid));
@@ -64,7 +73,7 @@ public sealed partial class EditPersonViewModel : ObservableObject
 
     public Task RemoveAsync() => _store.RemovePersonAsync(Id);
 
-    private bool HasNoEmail => string.IsNullOrWhiteSpace(Email);
+    private bool HasNoEmail => !ShowsEmail || string.IsNullOrWhiteSpace(Email);
 
     // An existing id is kept as it is, because it is what the person is known by.
     private string Id => _person?.Id ?? (HasNoEmail ? _newId : Email.Trim().ToLowerInvariant());
