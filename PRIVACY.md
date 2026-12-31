@@ -40,9 +40,8 @@ A parent can see a child's information in the app.
 To delete a person's Chores account and information:
 
 1. A parent opens **Family**, taps the person and removes them. This ends their access.
-2. [Open an issue](https://github.com/EricLeeFriedman/Chores/issues) that asks for a deletion. Issues
-   are public, so please don't include names or other personal details. We'll arrange a private way to
-   confirm who is asking.
+2. The parent writes to the contact email address on the app's Google Play page and asks for a
+   deletion. We may ask something to confirm who is asking.
 
 We then delete the person's name, email address, sign-in, notification address, chores, history, notes
 and photos. We don't keep any of it. You can also ask us to delete only some of it, such as photos, and
@@ -51,7 +50,7 @@ keep the account.
 Until you ask, removing someone in the app ends their access but keeps their chores and history, so a
 parent can still look back. Photos of finished chores are deleted after 14 days either way.
 
-You can ask a question about privacy in the same place.
+You can ask a question about privacy at the same address.
 
 ## Changes
 
