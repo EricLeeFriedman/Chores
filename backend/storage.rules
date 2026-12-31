@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// proofs/{kid}/{photo}   taken in the app by a kid, deleted by the server after 14 days
+// proofs/{kid}/{photo}         taken in the app by a kid, deleted by the server after 14 days
 // examples/{photo}             what done looks like, added by a parent
 service firebase.storage {
   match /b/{bucket}/o {

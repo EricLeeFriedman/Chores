@@ -166,10 +166,11 @@ test("a phone that joins with a parent's code can do what that person can", asyn
   await assertFails(getDocs(collection(db, "people")));
   await assertFails(setDoc(doc(db, "codes", "PARENT22"), codeFor(PARENT)));
 
+  // Not the path another test uploads to, because clearStorage leaves folders alone.
   const jpeg = [new Uint8Array([1, 2, 3]), { contentType: "image/jpeg" }];
-  await assertSucceeds(uploadBytes(ref(phone("new").storage(), `proofs/${KID}/photo`), ...jpeg));
-  await assertFails(uploadBytes(ref(phone("new").storage(), `proofs/${SIBLING}/photo`), ...jpeg));
-  await assertFails(getBytes(ref(phone("other").storage(), `proofs/${KID}/photo`)));
+  await assertSucceeds(uploadBytes(ref(phone("new").storage(), `proofs/${KID}/joined`), ...jpeg));
+  await assertFails(uploadBytes(ref(phone("new").storage(), `proofs/${SIBLING}/joined`), ...jpeg));
+  await assertFails(getBytes(ref(phone("other").storage(), `proofs/${KID}/joined`)));
 
   await deleteDoc(doc(dbOf(PARENT), "people", KID));
   await assertFails(getDoc(doc(db, "people", KID)));
