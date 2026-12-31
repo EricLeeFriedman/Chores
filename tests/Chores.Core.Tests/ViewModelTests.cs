@@ -13,7 +13,7 @@ public class ViewModelTests
     private readonly FixedClock _clock = new(At(16));
     private readonly QueuedUi _ui = new();
     private readonly FakePhotoStore _photos = new();
-    private readonly FakeFamilyStore _store = new(At(16));
+    private readonly FakeFamilyStore _store = new(new FixedClock(At(16)));
 
     [Fact]
     public void Kid_sees_what_to_act_on_first()

@@ -1,4 +1,5 @@
 using Chores.App.Data;
+using Chores.Core.Model;
 
 namespace Chores.App.Pages;
 
@@ -40,6 +41,17 @@ public partial class SignInPage : ContentPage
 
     private async void OnGoogleSignIn(object? sender, EventArgs e) =>
         await ContinueAsync(() => _account.SignInAsync(Platform.CurrentActivity!));
+
+    private async void OnSample(object? sender, EventArgs e)
+    {
+        const string AsParent = "As a parent";
+        const string AsKid = "As a kid";
+        var choice = await DisplayActionSheetAsync("Look around", "Cancel", null, AsParent, AsKid);
+        if (choice is AsParent or AsKid)
+        {
+            _screens.ShowSample(choice == AsKid ? Role.Kid : Role.Parent);
+        }
+    }
 
     private async void OnTestSignIn(object? sender, EventArgs e) =>
         await ContinueAsync(async () =>

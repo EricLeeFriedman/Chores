@@ -3,11 +3,14 @@
 A private Android app for one family. Each kid has a daily list of things to finish, a parent
 approves each one, and the kid is **cleared** once everything is approved.
 
-People join with a code that a parent makes in the app, or sign in with Google if a parent added their
-Gmail address. Their data is shared through Firebase. Kids take photos live in the
-app, with no way to pick one from the gallery. Parents set up the chores and the family in the app.
-The first parent is added by hand: a document in the `people` collection with their Gmail address as
-its ID, a `name`, and the `role` `parent`.
+People join with a code that a parent makes in the app, or sign in with Google if a parent added
+their Gmail address. Their data is shared through Firebase. Kids take photos live in the app, with no
+way to pick one from the gallery. Parents set up the chores and the family in the app. The first
+parent is added by hand: a document in the `people` collection with their Gmail address as its ID, a
+`name`, and the `role` `parent`.
+
+**Try it with a sample family** on the sign-in screen opens a made-up family that only exists on the
+phone. Google's reviewers use it, because they can't join the real one.
 
 ## Rules for the code
 

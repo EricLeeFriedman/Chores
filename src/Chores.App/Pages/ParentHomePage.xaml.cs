@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using Chores.App.Data;
 using Chores.Core.Model;
 using Chores.Core.ViewModels;
 
@@ -9,16 +8,14 @@ public partial class ParentHomePage : LivePage
 {
     private readonly Person _parent;
     private readonly ParentHomeViewModel _home;
-    private readonly Account _account;
     private readonly Screens _screens;
 
-    public ParentHomePage(Person parent, ParentHomeViewModel home, Account account, Screens screens)
+    public ParentHomePage(Person parent, ParentHomeViewModel home, Screens screens)
     {
         InitializeComponent();
         _parent = parent;
         BindingContext = _home = home;
         _home.PropertyChanged += OnHomeChanged;
-        _account = account;
         _screens = screens;
     }
 
@@ -42,17 +39,7 @@ public partial class ParentHomePage : LivePage
     private async void OnFamily(object? sender, EventArgs e) =>
         await Navigation.PushAsync(new FamilyPage(_home.OpenFamily()));
 
-    private async void OnSignOut(object? sender, EventArgs e)
-    {
-        if (await _account.NeedsCodeToReturnAsync()
-            && !await DisplayAlertAsync("Sign out?", "You'll need a new code from a parent to join again.", "Sign out", "Cancel"))
-        {
-            return;
-        }
-
-        await _account.SignOutAsync();
-        _screens.ShowSignIn();
-    }
+    private async void OnSignOut(object? sender, EventArgs e) => await _screens.SignOutAsync(this);
 
     private async void OnReview(object? sender, EventArgs e)
     {
