@@ -277,6 +277,8 @@ code = next(text for text in texts_on_screen() if re.fullmatch(r"[A-Z2-9]{4}-[A-
 tap("Done")
 wait_for("Add someone")
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
+wait_for("Waiting for you")
+adb("shell", "input", "swipe", "540", "1700", "540", "700")
 tap("Sign out")
 type_into("Your code", "wrong")
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
