@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # Never stop halfway through updating the real family's data or the store.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -129,14 +130,45 @@ jobs:
         if: failure()
         run: tail -n 100 backend/emulators.log backend/firestore-debug.log
 
+  # Updates the real family's rules and functions. backend/allow-github.sh set up the access.
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, backend, walkthrough]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - run: npm install
+      - run: npm install --prefix functions
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/519595844846/locations/global/workloadIdentityPools/github/providers/chores
+          service_account: github-deploy@family-chores-9da06.iam.gserviceaccount.com
+
+      - name: Update Firebase
+        run: npx firebase deploy --project family-chores-9da06 --non-interactive
+
   # Publishes the install file, signed with the family's own key so it can update an installed app.
   release:
     if: github.ref == 'refs/heads/main'
-    needs: [build, backend, walkthrough]
+    needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -180,3 +212,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v0.1.${{ github.run_number }}" chores.apk chores.aab --target "$GITHUB_SHA" --title "Chores 0.1.${{ github.run_number }}" --generate-notes
+
+      - uses: google-github-actions/auth@v3
+        id: google
+        with:
+          workload_identity_provider: projects/519595844846/locations/global/workloadIdentityPools/github/providers/chores
+          service_account: github-deploy@family-chores-9da06.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Send it to the family's phones through Google Play
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+        run: python3 .github/publish-to-play.py chores.aab "0.1.${{ github.run_number }}"

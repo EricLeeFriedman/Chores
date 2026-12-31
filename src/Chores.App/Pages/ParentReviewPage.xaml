@@ -14,8 +14,7 @@
                 <controls:PhotoFrame x:Name="Photo" IsVisible="{Binding HasPhoto, Mode=OneTime}" HeightRequest="420" Description="The photo that was sent" />
                 <controls:ExamplePhotos x:Name="Examples" />
                 <Label Text="What needs fixing?" IsVisible="{Binding IsWaiting, Mode=OneTime}" Style="{StaticResource SectionTitle}" />
-                <Editor x:Name="Note" IsVisible="{Binding IsWaiting, Mode=OneTime}" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges"
-                        FontFamily="Body" TextColor="{StaticResource Ink}" TextChanged="OnNoteChanged" />
+                <Editor x:Name="Note" IsVisible="{Binding IsWaiting, Mode=OneTime}" Placeholder="Write a note to send it back" MaxLength="200" AutoSize="TextChanges" TextChanged="OnNoteChanged" />
             </VerticalStackLayout>
         </ScrollView>
         <Grid Grid.Row="1" IsVisible="{Binding IsWaiting, Mode=OneTime}" ColumnDefinitions="*,*" ColumnSpacing="10">

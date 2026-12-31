@@ -15,7 +15,7 @@
             <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Waiting}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:WaitingRow">
-                        <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource Yellow}">
+                        <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource DarkYellow}">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" TextColor="{StaticResource Ink}" />

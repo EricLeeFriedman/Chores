@@ -10,8 +10,8 @@
         <ScrollView>
             <VerticalStackLayout Spacing="14">
                 <Label Text="{Binding Title, Mode=OneTime}" Style="{StaticResource PageTitle}" />
-                <Entry Text="{Binding Name}" Placeholder="Their name" MaxLength="40" FontFamily="Body" FontSize="17" TextColor="{StaticResource Ink}" />
-                <Entry Text="{Binding Email}" Placeholder="Their Gmail address" IsEnabled="{Binding IsNew, Mode=OneTime}" Keyboard="Email" MaxLength="100" FontFamily="Body" FontSize="17" TextColor="{StaticResource Ink}" />
+                <Entry Text="{Binding Name}" Placeholder="Their name" MaxLength="40" />
+                <Entry Text="{Binding Email}" Placeholder="Their Gmail address" IsEnabled="{Binding IsNew, Mode=OneTime}" Keyboard="Email" MaxLength="100" />
                 <Label Text="That address is already in the family" IsVisible="{Binding IsTaken}" TextColor="{StaticResource Red}" />
                 <controls:ChoiceBar Choices="{Binding Roles, Mode=OneTime}" IsVisible="{Binding CanChangeAccess, Mode=OneTime}" Picked="OnRolePicked" />
                 <Button x:Name="Send" Text="Send the app" Clicked="OnSend" Style="{StaticResource SecondaryButton}" />
