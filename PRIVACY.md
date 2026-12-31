@@ -8,8 +8,9 @@ parents set up the app and decide who is added.
 
 ## What the app keeps
 
-- **Who you are:** the name a parent gives you, and the email address of the Google Account you sign
-  in with. Google also shares your account's name and picture link with the sign-in service.
+- **Who you are:** the name a parent gives you. If you join with a code from a parent, that is all.
+  If you choose to sign in with Google instead, the app also keeps your account's email address, and
+  Google shares your account's name and picture link with the sign-in service.
 - **Chores:** each day's chores, when they were sent, approved or sent back, and notes from parents.
 - **Photos:** pictures you take in the app to show a finished chore, and example pictures that
   parents add. The app only uses the camera while you are taking a picture.

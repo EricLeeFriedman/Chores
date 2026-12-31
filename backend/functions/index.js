@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 import { getStorage } from "firebase-admin/storage";
 import { setGlobalOptions } from "firebase-functions";
@@ -94,11 +94,15 @@ export const notify = onDocumentUpdated("items/{itemId}", async (event) => {
   }
 });
 
-/** Deletes proof photos after two weeks. What was done and when is kept. */
+/** Deletes proof photos after two weeks, and join codes nobody used. What was done and when is kept. */
 export const deleteOldPhotos = onSchedule({ schedule: "30 3 * * *", timeZone: TIME_ZONE }, async () => {
   const cutoff = Date.now() - PHOTO_DAYS * 24 * 60 * 60 * 1000;
   const [photos] = await getStorage().bucket().getFiles({ prefix: "proofs/" });
-  await Promise.all(photos.filter((p) => Date.parse(p.metadata.timeCreated) < cutoff).map((p) => p.delete()));
+  const codes = await getFirestore().collection("codes").where("expiresAt", "<", Timestamp.now()).get();
+  await Promise.all([
+    ...photos.filter((p) => Date.parse(p.metadata.timeCreated) < cutoff).map((p) => p.delete()),
+    ...codes.docs.map((c) => c.ref.delete()),
+  ]);
 });
 
 async function createItem(chore, choreId, date) {

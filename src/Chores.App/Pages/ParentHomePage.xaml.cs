@@ -44,6 +44,12 @@ public partial class ParentHomePage : LivePage
 
     private async void OnSignOut(object? sender, EventArgs e)
     {
+        if (await _account.NeedsCodeToReturnAsync()
+            && !await DisplayAlertAsync("Sign out?", "You'll need a new code from a parent to join again.", "Sign out", "Cancel"))
+        {
+            return;
+        }
+
         await _account.SignOutAsync();
         _screens.ShowSignIn();
     }

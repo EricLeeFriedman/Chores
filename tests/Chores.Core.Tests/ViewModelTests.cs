@@ -254,6 +254,24 @@ public class ViewModelTests
     }
 
     [Fact]
+    public async Task Parent_adds_someone_without_an_address_and_gets_a_code()
+    {
+        var family = ShowFamily(ShowParent());
+        var add = family.Edit();
+        add.Name = "Robin";
+        Assert.True(add.CanSave);
+        await add.SaveAsync();
+        _ui.Run();
+
+        var row = family.People.Single(p => p.Name == "Robin");
+        Assert.Equal("Kid", row.Detail);
+        var edit = family.Edit(row.Person);
+        Assert.False(edit.ShowsEmail);
+        Assert.Equal($"code for {row.Person.Id}", await add.CreateJoinCodeAsync());
+        Assert.Equal($"code for {row.Person.Id}", await edit.CreateJoinCodeAsync());
+    }
+
+    [Fact]
     public void Parent_cannot_lock_themselves_out()
     {
         var family = ShowFamily(ShowParent());

@@ -29,7 +29,7 @@ public sealed partial class FamilyViewModel(IFamilyStore store, IUiThread ui, Pe
                 [
                     .. from person in people
                        orderby person.Role descending, person.Name
-                       select new FamilyRow(person, person.Id == me.Id ? $"{person.Name} (you)" : person.Name, $"{person.Role}, {person.Id}"),
+                       select new FamilyRow(person, person.Id == me.Id ? $"{person.Name} (you)" : person.Name, person.Email is { } email ? $"{person.Role}, {email}" : $"{person.Role}"),
                 ];
             }
         }));

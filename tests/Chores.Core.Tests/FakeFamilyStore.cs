@@ -50,6 +50,10 @@ internal sealed class FakeFamilyStore : IFamilyStore
         return ReportAsync();
     }
 
+    public Task<string> CreateJoinCodeAsync(string personId) => IsOffline
+        ? Task.FromException<string>(new IOException("No connection"))
+        : Task.FromResult($"code for {personId}");
+
     public Task RemovePersonAsync(string personId)
     {
         _people.RemoveAll(p => p.Id == personId);

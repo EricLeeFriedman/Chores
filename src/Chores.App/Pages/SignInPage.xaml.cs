@@ -28,6 +28,16 @@ public partial class SignInPage : ContentPage
         }
     }
 
+    private async void OnJoin(object? sender, EventArgs e)
+    {
+        var wrong = false;
+        await ContinueAsync(async () => !(wrong = !await _account.JoinAsync(Code.Text ?? "")));
+        if (wrong)
+        {
+            Message.Text = "That code didn't work. Check it, or ask a parent for a new one.";
+        }
+    }
+
     private async void OnGoogleSignIn(object? sender, EventArgs e) =>
         await ContinueAsync(() => _account.SignInAsync(Platform.CurrentActivity!));
 
@@ -41,7 +51,7 @@ public partial class SignInPage : ContentPage
     /// <summary>Signs in, then opens the person's own screen or says why it can't.</summary>
     private async Task ContinueAsync(Func<Task<bool>> signIn)
     {
-        GoogleSignIn.IsVisible = TestSignIn.IsVisible = false;
+        Choices.IsVisible = false;
         Busy.IsRunning = true;
         Message.Text = "";
 
@@ -55,7 +65,9 @@ public partial class SignInPage : ContentPage
         }
         catch (NotInFamilyException e)
         {
-            Message.Text = $"{e.Email} isn't in the family yet. Ask a parent to add it, or pick another account.";
+            Message.Text = e.Email is null
+                ? "This phone isn't in the family anymore. Ask a parent for a new code."
+                : $"{e.Email} isn't in the family yet. Ask a parent to add it, or pick another account.";
         }
         catch (Exception e)
         {
@@ -67,5 +79,6 @@ public partial class SignInPage : ContentPage
         var isTest = await _account.IsTestAsync();
         TestSignIn.IsVisible = isTest;
         GoogleSignIn.IsVisible = !isTest;
+        Choices.IsVisible = true;
     }
 }

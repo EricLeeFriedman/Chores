@@ -17,6 +17,12 @@ public interface IFamilyStore
     /// <summary>Lets someone into the family, or changes who they are. Only parents may.</summary>
     Task SaveAsync(Person person);
 
+    /// <summary>
+    /// Makes a code that lets one phone join as this person, once and within a day. Only parents
+    /// may. It has to reach the server before it works, so it throws without a connection.
+    /// </summary>
+    Task<string> CreateJoinCodeAsync(string personId);
+
     /// <summary>Takes away someone's access. Their chores come back if they are added again.</summary>
     Task RemovePersonAsync(string personId);
 
