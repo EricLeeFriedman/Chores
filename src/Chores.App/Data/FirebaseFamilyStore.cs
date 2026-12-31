@@ -30,7 +30,7 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
             .Set(new JavaDictionary<string, Java.Lang.Object>
             {
                 ["name"] = person.Name!,
-                ["role"] = person.Role == Role.Parent ? "parent" : "kid",
+                ["role"] = (person.Role == Role.Parent ? "parent" : "kid")!,
             })));
 
     public Task RemovePersonAsync(string personId) => Task.Run(() =>

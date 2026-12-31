@@ -177,7 +177,7 @@ jobs:
           echo "$GOOGLE_SERVICES" > src/Chores.App/google-services.json
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/chores.keystore"
           dotnet build src/Chores.App -c Release \
-            -p:AndroidPackageFormat=apk \
+            -p:AndroidPackageFormats=apk%3Baab \
             -p:ApplicationVersion=${{ github.run_number }} \
             -p:ApplicationDisplayVersion=0.1.${{ github.run_number }} \
             -p:AndroidKeyStore=true \
@@ -186,8 +186,9 @@ jobs:
             -p:AndroidSigningKeyPass=env:KEYSTORE_PASSWORD \
             -p:AndroidSigningStorePass=env:KEYSTORE_PASSWORD
           cp src/Chores.App/bin/Release/net11.0-android/*-Signed.apk chores.apk
+          cp src/Chores.App/bin/Release/net11.0-android/*-Signed.aab chores.aab
 
       - name: Publish it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v0.1.${{ github.run_number }}" chores.apk --target "$GITHUB_SHA" --title "Chores 0.1.${{ github.run_number }}" --generate-notes
+        run: gh release create "v0.1.${{ github.run_number }}" chores.apk chores.aab --target "$GITHUB_SHA" --title "Chores 0.1.${{ github.run_number }}" --generate-notes
