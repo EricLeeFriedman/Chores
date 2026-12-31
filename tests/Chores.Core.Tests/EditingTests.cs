@@ -7,7 +7,7 @@ namespace Chores.Core.Tests;
 public class EditingTests
 {
     private readonly QueuedUi _ui = new();
-    private readonly FakeFamilyStore _store = new(At(16));
+    private readonly FakeFamilyStore _store = new(new FixedClock(At(16)));
     private readonly FakePhotoStore _photos = new();
     private readonly ParentChoresViewModel _parent;
 

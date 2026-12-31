@@ -1,8 +1,11 @@
 rules_version = '2';
 
-// people/{email}    who is in the family: name, role ('kid' or 'parent')
+// people/{person}   who is in the family: name, role ('kid' or 'parent'). The ID is their Gmail
+//                   address if they sign in with Google, or else random
+// codes/{code}      lets one phone join as someone, once and for a day
+// members/{login}   who a phone that joined with a code belongs to
 // chores/{id}       what a parent has set up for a kid
-// privileges/{email}  what a kid's high score unlocks, which only parents see
+// privileges/{kid}  what a kid's high score unlocks, which only parents see
 // items/{id}        one chore on one day, created by the server
 // devices/{phone}   the phones to send notifications to
 //
@@ -10,13 +13,16 @@ rules_version = '2';
 // Firebase console.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function email() {
-      return request.auth.token.email;
+    // A phone that joined with a code has an anonymous login, so its membership says who it is.
+    function me() {
+      return request.auth.token.firebase.sign_in_provider == 'anonymous'
+        ? get(/databases/$(database)/documents/members/$(request.auth.uid)).data.personId
+        : (request.auth.token.email_verified ? request.auth.token.email : null);
     }
 
     function role() {
-      return request.auth != null && request.auth.token.email_verified
-        ? get(/databases/$(database)/documents/people/$(email())).data.role
+      return request.auth != null
+        ? get(/databases/$(database)/documents/people/$(me())).data.role
         : null;
     }
 
@@ -25,20 +31,51 @@ service cloud.firestore {
     }
 
     match /people/{person} {
-      allow get: if role() == 'parent' || (role() == 'kid' && person == email());
+      allow get: if role() == 'parent' || (role() == 'kid' && person == me());
       allow list: if role() == 'parent';
 
       // Parents can't demote or remove themselves, so a family always has one.
-      allow create, update: if role() == 'parent' && isPerson() && (person != email() || request.resource.data.role == 'parent');
-      allow delete: if role() == 'parent' && person != email();
+      allow create, update: if role() == 'parent' && isPerson() && (person != me() || request.resource.data.role == 'parent');
+      allow delete: if role() == 'parent' && person != me();
 
       function isPerson() {
         let next = request.resource.data;
         return person == person.lower()
-          && person.matches('[^@ ]+@[^@ ]+')
+          && person.matches('[^@ ]+@[^@ ]+|[0-9a-f]{32}')
           && next.keys().hasOnly(['name', 'role'])
           && next.name is string && next.name.size() > 0
           && next.role in ['kid', 'parent'];
+      }
+    }
+
+    // Whoever has a code can look it up, but nobody can list them.
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow create: if role() == 'parent' && isCode();
+      allow delete: if request.auth != null && getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data.code == code;
+
+      function isCode() {
+        let next = request.resource.data;
+        return code.matches('[A-Z2-9]{8}')
+          && next.keys().hasOnly(['personId', 'expiresAt'])
+          && next.personId is string
+          && next.expiresAt < request.time + duration.value(25, 'h');
+      }
+    }
+
+    // Joining uses up the code in the same step, so it can't be used twice.
+    match /members/{login} {
+      allow get, delete: if request.auth != null && login == request.auth.uid;
+      allow create, update: if request.auth != null && login == request.auth.uid && hasCode();
+
+      function hasCode() {
+        let next = request.resource.data;
+        let path = /databases/$(database)/documents/codes/$(next.code);
+        let code = get(path).data;
+        return next.keys().hasOnly(['personId', 'code'])
+          && next.personId == code.personId
+          && request.time < code.expiresAt
+          && !existsAfter(path);
       }
     }
 
@@ -51,9 +88,9 @@ service cloud.firestore {
     }
 
     match /items/{item} {
-      allow read: if role() == 'parent' || (role() == 'kid' && resource.data.kidId == email());
+      allow read: if role() == 'parent' || (role() == 'kid' && resource.data.kidId == me());
       allow update: if role() == 'parent' && parentMay();
-      allow update: if role() == 'kid' && resource.data.kidId == email() && kidMaySend();
+      allow update: if role() == 'kid' && resource.data.kidId == me() && kidMaySend();
 
       // A kid can only send, once, on the day itself, with the photo if one is needed. The time
       // comes from the server, so changing the phone's clock doesn't help.
@@ -89,7 +126,7 @@ service cloud.firestore {
           || parentMayUndo()
           || (changesOnly(['status', 'decidedAt', 'decidedBy', 'note'])
             && next.decidedAt == request.time
-            && next.decidedBy == email()
+            && next.decidedBy == me()
             && ((next.status == 'approved' && resource.data.status != 'approved')
               || (next.status == 'sentBack' && resource.data.status == 'waiting' && next.note is string)));
       }
@@ -97,8 +134,8 @@ service cloud.firestore {
 
     match /devices/{phone} {
       allow create, update: if role() != null && request.resource.data.keys().hasOnly(['personId', 'seenAt'])
-        && request.resource.data.personId == email();
-      allow delete: if role() != null && resource.data.personId == email();
+        && request.resource.data.personId == me();
+      allow delete: if role() != null && resource.data.personId == me();
     }
   }
 }

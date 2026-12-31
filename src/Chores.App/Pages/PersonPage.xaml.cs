@@ -1,3 +1,4 @@
+using Chores.Core.Data;
 using Chores.Core.ViewModels;
 
 namespace Chores.App.Pages;
@@ -13,20 +14,25 @@ public partial class PersonPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _edit = edit;
-        Send.IsVisible = edit.CanRemove;
+        GetCode.IsVisible = !edit.IsNew;
     }
 
     private void OnRolePicked(Choice role) => _edit.PickRole(role);
 
-    private async void OnSend(object? sender, EventArgs e) => await SendAppAsync();
+    private async void OnGetCode(object? sender, EventArgs e)
+    {
+        GetCode.IsEnabled = false;
+        await ShowCodeAsync();
+        GetCode.IsEnabled = true;
+    }
 
     private async void OnSave(object? sender, EventArgs e)
     {
         IsEnabled = false;
         await _edit.SaveAsync();
-        if (_edit.IsNew && await DisplayAlertAsync($"{_edit.Name.Trim()} is in the family", "Send them the app so they can sign in?", "Send", "Not now"))
+        if (_edit.IsNew && await DisplayAlertAsync($"{_edit.Name.Trim()} is in the family", "Get a code so they can join on their phone?", "Get a code", "Not now"))
         {
-            await SendAppAsync();
+            await ShowCodeAsync();
         }
 
         await Navigation.PopAsync();
@@ -42,6 +48,24 @@ public partial class PersonPage : ContentPage
         }
     }
 
-    private Task SendAppAsync() => Share.Default.RequestAsync(new ShareTextRequest(
-        $"Install our chores app, then sign in with {_edit.Email.Trim()}: {AppLink}", "Send the app"));
+    private async Task ShowCodeAsync()
+    {
+        string code;
+        try
+        {
+            code = JoinCode.Format(await _edit.CreateJoinCodeAsync());
+        }
+        catch (Exception e)
+        {
+            Android.Util.Log.Warn("Chores", $"Making a code failed: {e.Message}");
+            await DisplayAlertAsync("No code yet", "Check your connection and try again.", "OK");
+            return;
+        }
+
+        if (await DisplayAlertAsync(code, $"{_edit.Name.Trim()} types this in the app to join. It works once, until this time tomorrow.", "Send it", "Done"))
+        {
+            await Share.Default.RequestAsync(new ShareTextRequest(
+                $"Install our chores app and join with the code {code}: {AppLink}", "Send the code"));
+        }
+    }
 }

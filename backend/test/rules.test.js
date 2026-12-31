@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where,
+  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
 } from "firebase/firestore";
 import { getBytes, ref, uploadBytes } from "firebase/storage";
 
@@ -48,6 +48,14 @@ const item = (more) => ({
 
 const as = (email, verified = true) => env.authenticatedContext(email, { email, email_verified: verified });
 const dbOf = (email) => as(email).firestore();
+
+const CODE = "ABCD2345";
+const phone = (login) => env.authenticatedContext(login, { firebase: { sign_in_provider: "anonymous" } });
+const codeFor = (personId, hours = 24) => ({ personId, expiresAt: Timestamp.fromMillis(Date.now() + hours * HOUR) });
+const join = (login, personId, code = CODE) => {
+  const db = phone(login).firestore();
+  return writeBatch(db).set(doc(db, "members", login), { personId, code }).delete(doc(db, "codes", code)).commit();
+};
 
 const send = (photoId = null) => ({
   status: "waiting", sentAt: serverTimestamp(), photoId, decidedAt: null, decidedBy: null, note: null,
@@ -143,6 +151,54 @@ test("a parent can rename but not demote or remove themselves", async () => {
   await assertSucceeds(setDoc(me, { name: "Mom", role: "parent" }));
   await assertFails(setDoc(me, { name: "Mom", role: "kid" }));
   await assertFails(deleteDoc(me));
+});
+
+test("a phone that joins with a parent's code can do what that person can", async () => {
+  await assertFails(getDoc(doc(phone("new").firestore(), "items/music")));
+  await assertSucceeds(setDoc(doc(dbOf(PARENT), "codes", CODE), codeFor(KID)));
+  await assertSucceeds(getDoc(doc(phone("new").firestore(), "codes", CODE)));
+  await assertSucceeds(join("new", KID));
+
+  const db = phone("new").firestore();
+  await assertSucceeds(getDoc(doc(db, "people", KID)));
+  await assertSucceeds(updateDoc(doc(db, "items/music"), send()));
+  await assertSucceeds(setDoc(doc(db, "devices/token"), { personId: KID, seenAt: serverTimestamp() }));
+  await assertFails(getDocs(collection(db, "people")));
+  await assertFails(setDoc(doc(db, "codes", "PARENT22"), codeFor(PARENT)));
+
+  // Not the path another test uploads to, because clearStorage leaves folders alone.
+  const jpeg = [new Uint8Array([1, 2, 3]), { contentType: "image/jpeg" }];
+  await assertSucceeds(uploadBytes(ref(phone("new").storage(), `proofs/${KID}/joined`), ...jpeg));
+  await assertFails(uploadBytes(ref(phone("new").storage(), `proofs/${SIBLING}/joined`), ...jpeg));
+  await assertFails(getBytes(ref(phone("other").storage(), `proofs/${KID}/joined`)));
+
+  await deleteDoc(doc(dbOf(PARENT), "people", KID));
+  await assertFails(getDoc(doc(db, "people", KID)));
+});
+
+test("a code works once, for its own person, and not after it expires", async () => {
+  await assertFails(join("new", KID));
+  await assertSucceeds(setDoc(doc(dbOf(PARENT), "codes", CODE), codeFor(KID)));
+  await assertFails(join("new", PARENT));
+  const db = phone("new").firestore();
+  await assertFails(setDoc(doc(db, "members/new"), { personId: KID, code: CODE }));
+  await assertFails(deleteDoc(doc(db, "codes", CODE)));
+  await assertFails(getDocs(collection(db, "codes")));
+  await assertSucceeds(join("new", KID));
+  await assertFails(join("another", KID));
+
+  await assertSucceeds(setDoc(doc(dbOf(PARENT), "codes", CODE), codeFor(KID, -1)));
+  await assertFails(join("another", KID));
+  await assertFails(setDoc(doc(dbOf(PARENT), "codes", "TWWDAYS2"), codeFor(KID, 48)));
+});
+
+test("someone without a Gmail address can be added", async () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  await assertSucceeds(setDoc(doc(dbOf(PARENT), "people", id), { name: "New", role: "kid" }));
+  await assertFails(setDoc(doc(dbOf(PARENT), "people", "short"), { name: "New", role: "kid" }));
+  await assertSucceeds(setDoc(doc(dbOf(PARENT), "codes", CODE), codeFor(id)));
+  await assertSucceeds(join("new", id));
+  await assertSucceeds(getDoc(doc(phone("new").firestore(), "people", id)));
 });
 
 test("strangers and unverified emails see nothing", async () => {

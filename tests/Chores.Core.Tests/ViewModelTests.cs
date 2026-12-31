@@ -13,7 +13,7 @@ public class ViewModelTests
     private readonly FixedClock _clock = new(At(16));
     private readonly QueuedUi _ui = new();
     private readonly FakePhotoStore _photos = new();
-    private readonly FakeFamilyStore _store = new(At(16));
+    private readonly FakeFamilyStore _store = new(new FixedClock(At(16)));
 
     [Fact]
     public void Kid_sees_what_to_act_on_first()
@@ -251,6 +251,24 @@ public class ViewModelTests
         await family.Edit(robin).RemoveAsync();
         _ui.Run();
         Assert.DoesNotContain(family.People, p => p.Name == "Robin");
+    }
+
+    [Fact]
+    public async Task Parent_adds_someone_without_an_address_and_gets_a_code()
+    {
+        var family = ShowFamily(ShowParent());
+        var add = family.Edit();
+        add.Name = "Robin";
+        Assert.True(add.CanSave);
+        await add.SaveAsync();
+        _ui.Run();
+
+        var row = family.People.Single(p => p.Name == "Robin");
+        Assert.Equal("Kid", row.Detail);
+        var edit = family.Edit(row.Person);
+        Assert.False(edit.ShowsEmail);
+        Assert.Equal($"code for {row.Person.Id}", await add.CreateJoinCodeAsync());
+        Assert.Equal($"code for {row.Person.Id}", await edit.CreateJoinCodeAsync());
     }
 
     [Fact]

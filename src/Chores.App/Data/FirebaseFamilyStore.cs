@@ -2,6 +2,7 @@ using Android.Gms.Extensions;
 using Android.Runtime;
 using Chores.Core.Data;
 using Chores.Core.Model;
+using Firebase;
 using Firebase.Firestore;
 using Java.Util.Concurrent;
 using GoogleTask = Android.Gms.Tasks.Task;
@@ -16,6 +17,8 @@ namespace Chores.App.Data;
 public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
 {
     private const string LogTag = "Chores";
+
+    private static readonly TimeSpan CodeTimeout = TimeSpan.FromSeconds(15);
 
     private readonly IExecutor _background = Executors.NewSingleThreadExecutor()!;
 
@@ -32,6 +35,20 @@ public sealed class FirebaseFamilyStore(TimeProvider clock) : IFamilyStore
                 ["name"] = person.Name!,
                 ["role"] = (person.Role == Role.Parent ? "parent" : "kid")!,
             })));
+
+    public Task<string> CreateJoinCodeAsync(string personId) => Task.Run(async () =>
+    {
+        var code = JoinCode.Create();
+        await Cloud.Firestore.Collection("codes").Document(code)
+            .Set(new JavaDictionary<string, Java.Lang.Object>
+            {
+                ["personId"] = personId!,
+                ["expiresAt"] = new Timestamp((clock.GetUtcNow() + JoinCode.Lifetime).ToUnixTimeSeconds(), 0),
+            })
+            .AsAsync()
+            .WaitAsync(CodeTimeout);
+        return code;
+    });
 
     public Task RemovePersonAsync(string personId) => Task.Run(() =>
         LogFailure(Cloud.Firestore.Collection("people").Document(personId).Delete()));

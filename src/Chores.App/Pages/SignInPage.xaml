@@ -9,11 +9,17 @@
             <Label x:Name="Message" />
             <ActivityIndicator x:Name="Busy" IsRunning="True" Color="{StaticResource LightBlue}" HorizontalOptions="Start" />
         </VerticalStackLayout>
-        <Button x:Name="GoogleSignIn" Grid.Row="1" Text="Sign in with Google" IsVisible="False" Clicked="OnGoogleSignIn" Style="{StaticResource PrimaryButton}" />
-        <VerticalStackLayout x:Name="TestSignIn" Grid.Row="1" IsVisible="False" Spacing="10">
-            <Button Text="Maya" Clicked="OnTestSignIn" Style="{StaticResource PrimaryButton}" />
-            <Button Text="Dad" Clicked="OnTestSignIn" Style="{StaticResource PrimaryButton}" />
-            <Button Text="Stranger" Clicked="OnTestSignIn" Style="{StaticResource SecondaryButton}" />
+        <VerticalStackLayout x:Name="Choices" Grid.Row="1" IsVisible="False" Spacing="10">
+            <Label Text="Ask a parent for a code to join your family" Style="{StaticResource RowDetail}" />
+            <Entry x:Name="Code" Placeholder="Your code" MaxLength="12" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" ReturnType="Go" Completed="OnJoin" />
+            <Button Text="Join" Clicked="OnJoin" Style="{StaticResource PrimaryButton}" />
+            <Button x:Name="GoogleSignIn" Text="Sign in with Google" IsVisible="False" Clicked="OnGoogleSignIn" Style="{StaticResource SecondaryButton}" />
+            <Button Text="Try it with a sample family" Clicked="OnSample" Style="{StaticResource QuietButton}" />
+            <VerticalStackLayout x:Name="TestSignIn" IsVisible="False" Spacing="10">
+                <Button Text="Maya" Clicked="OnTestSignIn" Style="{StaticResource SecondaryButton}" />
+                <Button Text="Dad" Clicked="OnTestSignIn" Style="{StaticResource SecondaryButton}" />
+                <Button Text="Stranger" Clicked="OnTestSignIn" Style="{StaticResource SecondaryButton}" />
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

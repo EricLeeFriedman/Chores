@@ -11,6 +11,7 @@ public sealed partial class EditPersonViewModel : ObservableObject
     private readonly Person? _person;
     private readonly bool _isMe;
     private readonly IReadOnlyCollection<string> _taken;
+    private readonly string _newId = Guid.NewGuid().ToString("N");
     private readonly Choice _kid = new("Kid");
     private readonly Choice _parent = new("Parent");
 
@@ -21,7 +22,7 @@ public sealed partial class EditPersonViewModel : ObservableObject
         _isMe = isMe;
         _taken = taken;
         Name = person?.Name ?? "";
-        Email = person?.Id ?? "";
+        Email = person?.Email ?? "";
         PickRole(person?.Role == Role.Parent ? _parent : _kid);
     }
 
@@ -40,14 +41,16 @@ public sealed partial class EditPersonViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSave))]
     public partial string Name { get; set; }
 
-    /// <summary>The Google account they sign in with, which can't change once they are added.</summary>
+    /// <summary>Lets them sign in with Google too, if there is one. It can't change once they are added.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSave), nameof(IsTaken))]
     public partial string Email { get; set; }
 
+    public bool ShowsEmail => IsNew || Email.Length > 0;
+
     public bool IsTaken => IsNew && _taken.Contains(Id);
 
-    public bool CanSave => !string.IsNullOrWhiteSpace(Name) && IsEmail(Id) && !IsTaken;
+    public bool CanSave => !string.IsNullOrWhiteSpace(Name) && (HasNoEmail || IsEmail(Id)) && !IsTaken;
 
     public void PickRole(Choice role)
     {
@@ -57,10 +60,14 @@ public sealed partial class EditPersonViewModel : ObservableObject
 
     public Task SaveAsync() => _store.SaveAsync(new Person(Id, Name.Trim(), _parent.IsOn ? Role.Parent : Role.Kid));
 
+    public Task<string> CreateJoinCodeAsync() => _store.CreateJoinCodeAsync(Id);
+
     public Task RemoveAsync() => _store.RemovePersonAsync(Id);
 
-    // An existing address is kept as it is, because it is what the person is known by.
-    private string Id => _person?.Id ?? Email.Trim().ToLowerInvariant();
+    private bool HasNoEmail => string.IsNullOrWhiteSpace(Email);
+
+    // An existing id is kept as it is, because it is what the person is known by.
+    private string Id => _person?.Id ?? (HasNoEmail ? _newId : Email.Trim().ToLowerInvariant());
 
     private static bool IsEmail(string text) =>
         text.Split('@') is [{ Length: > 0 }, { Length: > 0 } domain] && domain.Contains('.') && !text.Any(c => char.IsWhiteSpace(c) || c == '/');

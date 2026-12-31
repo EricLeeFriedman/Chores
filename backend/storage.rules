@@ -1,16 +1,19 @@
 rules_version = '2';
 
-// proofs/{kid email}/{photo}   taken in the app by a kid, deleted by the server after 14 days
+// proofs/{kid}/{photo}         taken in the app by a kid, deleted by the server after 14 days
 // examples/{photo}             what done looks like, added by a parent
 service firebase.storage {
   match /b/{bucket}/o {
-    function email() {
-      return request.auth.token.email;
+    // The same as in firestore.rules.
+    function me() {
+      return request.auth.token.firebase.sign_in_provider == 'anonymous'
+        ? firestore.get(/databases/(default)/documents/members/$(request.auth.uid)).data.personId
+        : (request.auth.token.email_verified ? request.auth.token.email : null);
     }
 
     function role() {
-      return request.auth != null && request.auth.token.email_verified
-        ? firestore.get(/databases/(default)/documents/people/$(email())).data.role
+      return request.auth != null
+        ? firestore.get(/databases/(default)/documents/people/$(me())).data.role
         : null;
     }
 
@@ -19,8 +22,8 @@ service firebase.storage {
     }
 
     match /proofs/{kid}/{photo} {
-      allow get: if role() == 'parent' || (role() == 'kid' && kid == email());
-      allow create: if role() == 'kid' && kid == email() && resource == null && isSmallJpeg();
+      allow get: if role() == 'parent' || (role() == 'kid' && kid == me());
+      allow create: if role() == 'kid' && kid == me() && resource == null && isSmallJpeg();
     }
 
     match /examples/{photo} {
