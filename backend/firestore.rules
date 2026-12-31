@@ -27,10 +27,11 @@ service cloud.firestore {
     match /people/{person} {
       allow get: if role() == 'parent' || (role() == 'kid' && person == email());
       allow list: if role() == 'parent';
+
+      // Parents can't demote or remove themselves, so a family always has one.
       allow create, update: if role() == 'parent' && isPerson() && (person != email() || request.resource.data.role == 'parent');
       allow delete: if role() == 'parent' && person != email();
 
-      // Parents can't demote or remove themselves, so a family always has one.
       function isPerson() {
         let next = request.resource.data;
         return person == person.lower()
