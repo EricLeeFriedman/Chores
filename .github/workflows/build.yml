@@ -74,7 +74,9 @@ jobs:
       - name: Test the rules and the daily list
         run: npm test
 
+  # Only before a merge. What lands on main is what was just tested, and updates shouldn't wait for it twice.
   walkthrough:
+    if: github.event_name == 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -133,7 +135,7 @@ jobs:
   # Updates the real family's rules and functions. backend/allow-github.sh set up the access.
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: [build, backend, walkthrough]
+    needs: [build, backend]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

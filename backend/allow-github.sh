@@ -40,8 +40,10 @@ for role in cloudfunctions.admin run.admin cloudscheduler.admin eventarc.admin a
   echo "Allowed: $role"
 done
 
-# The functions run as this account, so whoever deploys them must be allowed to use it.
-gcloud iam service-accounts add-iam-policy-binding "$NUMBER-compute@developer.gserviceaccount.com" \
-  --role=roles/iam.serviceAccountUser --member="serviceAccount:$ACCOUNT" > /dev/null
+# Deploying functions means acting as the accounts they run and are set up with.
+for owner in "$NUMBER-compute@developer.gserviceaccount.com" "$PROJECT@appspot.gserviceaccount.com"; do
+  gcloud iam service-accounts add-iam-policy-binding "$owner" \
+    --role=roles/iam.serviceAccountUser --member="serviceAccount:$ACCOUNT" > /dev/null
+done
 
 echo "All set."
