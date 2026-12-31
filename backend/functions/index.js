@@ -16,12 +16,16 @@ initializeApp();
 // A family needs very little. The cap also keeps a bug from running up a bill.
 setGlobalOptions({ region: "us-west1", maxInstances: 2 });
 
-/** Just after midnight, writes out the new day's chores for every kid. */
+/** Just after midnight, writes out the new day's chores for every kid who is still in the family. */
 export const startDay = onSchedule({ schedule: "1 0 * * *", timeZone: TIME_ZONE, retryCount: 5 }, async () => {
   const today = dateOf(new Date());
-  const chores = await getFirestore().collection("chores").get();
+  const [chores, people] = await Promise.all([
+    getFirestore().collection("chores").get(),
+    getFirestore().collection("people").get(),
+  ]);
+  const family = people.docs.map((p) => p.id);
   await Promise.all(
-    chores.docs.filter((c) => isDueOn(c.data(), today)).map((c) => createItem(c.data(), c.id, today)),
+    chores.docs.filter((c) => family.includes(c.data().kidId) && isDueOn(c.data(), today)).map((c) => createItem(c.data(), c.id, today)),
   );
 });
 

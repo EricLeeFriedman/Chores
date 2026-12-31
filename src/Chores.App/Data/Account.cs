@@ -30,8 +30,8 @@ public sealed class Account
         {
             var saved = await person.Get(Source.Cache!).AsAsync<DocumentSnapshot>();
 
-            // Good enough to open the app with. Also fetch the latest for next time.
-            _ = person.Get(Source.Server!);
+            // Good enough to open the app with. Also check for next time.
+            _ = CheckAsync(person);
             return saved.ToPerson();
         }
         catch (FirebaseFirestoreException)
@@ -49,6 +49,22 @@ public sealed class Account
             throw new NotInFamilyException(email);
         }
     });
+
+    /// <summary>Fetches the latest about someone, and signs them out if a parent has removed them.</summary>
+    private static async Task CheckAsync(DocumentReference person)
+    {
+        try
+        {
+            await person.Get(Source.Server!).AsAsync<DocumentSnapshot>();
+        }
+        catch (FirebaseFirestoreException e)
+        {
+            if (e.GetCode() == FirebaseFirestoreException.Code.PermissionDenied)
+            {
+                Cloud.Auth.SignOut();
+            }
+        }
+    }
 
     /// <summary>Shows Google's account picker. False if the person closed it.</summary>
     public async Task<bool> SignInAsync(Activity activity)

@@ -216,6 +216,76 @@ public class ViewModelTests
         ],
     });
 
+    [Fact]
+    public async Task Parent_adds_changes_and_removes_someone()
+    {
+        var parent = ShowParent();
+        var family = ShowFamily(parent);
+        Assert.Equal(["Dad (you)", "Josie", "Maya"], family.People.Select(p => p.Name));
+
+        var add = family.Edit();
+        Assert.False(add.CanSave);
+        add.Name = "Robin";
+        add.Email = "robin";
+        Assert.False(add.CanSave);
+        add.Email = " Robin@Example.com ";
+        Assert.True(add.CanSave);
+        await add.SaveAsync();
+        _ui.Run();
+        var robin = family.People[^1].Person;
+        Assert.Equal(new Person("robin@example.com", "Robin", Role.Kid), robin);
+        Assert.Contains(parent.Kids, k => k.Name == "Robin");
+
+        var again = family.Edit();
+        again.Name = "Robin";
+        again.Email = "robin@example.com";
+        Assert.True(again.IsTaken);
+        Assert.False(again.CanSave);
+
+        var edit = family.Edit(robin);
+        edit.PickRole(edit.Roles[1]);
+        await edit.SaveAsync();
+        _ui.Run();
+        Assert.Contains(family.People, p => p.Detail == "Parent, robin@example.com");
+
+        await family.Edit(robin).RemoveAsync();
+        _ui.Run();
+        Assert.DoesNotContain(family.People, p => p.Name == "Robin");
+    }
+
+    [Fact]
+    public void Parent_cannot_lock_themselves_out()
+    {
+        var family = ShowFamily(ShowParent());
+
+        var me = family.Edit(Dad);
+        Assert.False(me.CanChangeAccess);
+        Assert.False(me.CanRemove);
+        Assert.True(family.Edit(Maya).CanRemove);
+        Assert.False(family.Edit().CanRemove);
+    }
+
+    [Fact]
+    public async Task Parent_without_kids_is_told_to_add_them()
+    {
+        var parent = ShowParent();
+        Assert.False(parent.HasNoKids);
+
+        await _store.RemovePersonAsync("maya");
+        await _store.RemovePersonAsync("josie");
+        _ui.Run();
+        Assert.True(parent.HasNoKids);
+        Assert.Empty(parent.Kids);
+    }
+
+    private FamilyViewModel ShowFamily(ParentHomeViewModel parent)
+    {
+        var family = parent.OpenFamily();
+        family.Show();
+        _ui.Run();
+        return family;
+    }
+
     private HistoryViewModel ShowHistory(Person viewer)
     {
         var history = new HistoryViewModel(_store, _photos, _ui, _clock, viewer);

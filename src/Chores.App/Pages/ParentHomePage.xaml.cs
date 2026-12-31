@@ -39,6 +39,9 @@ public partial class ParentHomePage : LivePage
         }
     }
 
+    private async void OnFamily(object? sender, EventArgs e) =>
+        await Navigation.PushAsync(new FamilyPage(_home.OpenFamily()));
+
     private async void OnSignOut(object? sender, EventArgs e)
     {
         await _account.SignOutAsync();

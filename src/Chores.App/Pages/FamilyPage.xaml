@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<pages:LivePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:Chores.App.Pages"
+             xmlns:vm="clr-namespace:Chores.Core.ViewModels;assembly=Chores.Core"
+             NavigationPage.HasNavigationBar="False"
+             x:Class="Chores.App.Pages.FamilyPage"
+             x:DataType="vm:FamilyViewModel">
+    <ScrollView>
+        <VerticalStackLayout Padding="18,40,18,24" Spacing="12">
+            <Label Text="Family" Style="{StaticResource PageTitle}" />
+            <Label Text="Only these people can sign in" Style="{StaticResource RowDetail}" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding People}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FamilyRow">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPersonTapped" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                <Label Text="{Binding Detail}" Style="{StaticResource RowDetail}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Button Text="Add someone" Clicked="OnAdd" Style="{StaticResource PrimaryButton}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</pages:LivePage>
